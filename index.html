@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Surika's Glam Up</title>
-<meta name="google-site-verification" content="7BtuqCTvNJpdjt8LvixRffPuL3KLLGXYnor9J9LBaig" />
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
@@ -1383,12 +1383,6 @@
           <button type="button" class="q-tile" onclick="document.getElementById('bookingFormCard').scrollIntoView({behavior:'smooth'})"><span class="ico">🎁</span><span class="lbl">Offers</span></button>
         </div>
 
-        <div class="sec-head">
-          <h3>Services &amp; Packages</h3>
-          <span style="font-size:0.75rem; color:var(--text-muted);" id="pkgFilterLabel">All Packages</span>
-        </div>
-        <div id="customerServicesGrid"></div>
-
         <div class="card" style="margin-top:12px;">
           <div style="display:flex; align-items:center; justify-content:space-between;">
             <strong style="font-size:0.94rem; color:var(--gold-dark);">➕ Optional Add-ons</strong>
@@ -2070,7 +2064,7 @@
         homeRow.querySelectorAll("[data-occ]").forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedOccasionFilter = btn.dataset.occ;
-            $("pkgFilterLabel").textContent = selectedOccasionFilter === "All" ? "All Packages" : selectedOccasionFilter;
+            if ($("pkgFilterLabel")) $("pkgFilterLabel").textContent = selectedOccasionFilter === "All" ? "All Packages" : selectedOccasionFilter;
             renderOccasionControls(); renderCustomerServicesGrid();
           });
         });
@@ -3070,7 +3064,7 @@
       strip.style.display = "flex"; txt.textContent = `⏳ Next Session: ${activeBk.date} • ${String(activeBk.status || "pending").replace(/_/g, " ").toUpperCase()}`;
     }
     $("nextSessionTrackBtn")?.addEventListener("click", () => switchTab("cust-mybookings"));
-    document.querySelectorAll(".q-tile[data-qocc]").forEach((btn) => btn.addEventListener("click", () => { selectedOccasionFilter = btn.dataset.qocc; renderOccasionControls(); renderCustomerServicesGrid(); $("customerServicesGrid")?.scrollIntoView({ behavior: "smooth", block: "center" }); }));
+    document.querySelectorAll(".q-tile[data-qocc]").forEach((btn) => btn.addEventListener("click", () => { selectedOccasionFilter = btn.dataset.qocc; renderOccasionControls(); renderCustomerServicesGrid(); $("exclusiveServicesSlider")?.scrollIntoView({ behavior: "smooth", block: "center" }); }));
 
     function renderExclusiveSlider() {
       const slider = $("exclusiveServicesSlider"); if (!slider) return;
@@ -3099,9 +3093,11 @@
     $("custServiceSearch").addEventListener("input", renderCustomerServicesGrid);
 
     function renderCustomerServicesGrid() {
-      const grid = $("customerServicesGrid"), q = ($("custServiceSearch")?.value || "").trim().toLowerCase();
-      const filteredList = services.filter((s) => (selectedOccasionFilter === "All" || String(s.occasion || "").toLowerCase() === selectedOccasionFilter.toLowerCase()) && (!q || String(s.name || "").toLowerCase().includes(q) || String(s.desc || "").toLowerCase().includes(q) || String(s.occasion || "").toLowerCase().includes(q)));
       renderExclusiveSlider();
+      const grid = $("customerServicesGrid");
+      if (!grid) return;
+      const q = ($("custServiceSearch")?.value || "").trim().toLowerCase();
+      const filteredList = services.filter((s) => (selectedOccasionFilter === "All" || String(s.occasion || "").toLowerCase() === selectedOccasionFilter.toLowerCase()) && (!q || String(s.name || "").toLowerCase().includes(q) || String(s.desc || "").toLowerCase().includes(q) || String(s.occasion || "").toLowerCase().includes(q)));
       if (!filteredList.length) { grid.innerHTML = `<div class="empty-state">No packages found in this category.</div>`; return; }
       grid.innerHTML = filteredList.map((s) => {
         const isSel = s.id === selectedServiceId;
