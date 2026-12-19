@@ -237,6 +237,54 @@
 
     .artist-quick-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); margin-top: 8px; }
 
+    /* Admin Artists 3-part sub-tabs (fixed mobile fit) */
+    .art-subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .art-sub-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .art-sub-btn.active { background: var(--pink-grad); color: #FFFFFF; }
+    .art-sub-badge {
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      background: var(--gold-grad);
+      color: #0B0B0F;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      display: none;
+    }
+
     .daily-list { max-height: 270px; overflow-y: auto; border: 1px solid var(--border); border-radius: 13px; }
     .daily-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.82rem; gap: 8px; }
     .daily-row:last-child { border-bottom: none; }
@@ -365,8 +413,8 @@
     .bk-seg-btn { border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.76rem; font-weight: 700; padding: 8px 4px; border-radius: 10px; cursor: pointer; }
     .bk-seg-btn.active { background: var(--pink-grad); color: #FFFFFF; }
 
-    .more-subtabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; background: var(--surface); padding: 5px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 14px; overflow-x: auto; }
-    .more-sub-btn { border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.64rem; font-weight: 700; padding: 8px 2px; border-radius: 12px; cursor: pointer; white-space: nowrap; }
+    .more-subtabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; background: var(--surface); padding: 5px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 14px; width: 100%; overflow: hidden; }
+    .more-sub-btn { border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.62rem; font-weight: 700; padding: 8px 2px; border-radius: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .more-sub-btn.active { background: var(--pink-grad); color: #FFFFFF; }
 
     .cat-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -797,8 +845,8 @@
               <div class="stat-label" style="font-size:0.74rem;">➕ Studio Owes You</div>
               <div class="stat-value" style="font-size:1.2rem;" id="artPendingFromStudio">₹0</div>
             </div>
-            <div class="stat-card expense" style="padding:12px;">
-              <div class="stat-label" style="font-size:0.74rem;">➖ You Owe Studio</div>
+            <div class="stat-card expense" style="padding:12px; background:var(--loss-grad);">
+              <div class="stat-label" style="font-size:0.74rem;">− You Owe Studio</div>
               <div class="stat-value" style="font-size:1.2rem;" id="artDueToStudio">₹0</div>
             </div>
           </div>
@@ -948,7 +996,7 @@
             <div class="field-group">
               <label for="artQrUploadInput">Upload Your Payment QR Code (Optional)</label>
               <input type="file" id="artQrUploadInput" accept="image/*" style="padding:8px;" />
-              <div id="artQrSelfPreviewWrap" style="display:none; align-items:center; gap:10px; margin-top:8px;">
+              <div id="artQrSelfPreviewWrap" style="display:none; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap;">
                 <img id="artQrSelfPreviewImg" src="" alt="My QR" class="qr-preview-img" style="width:110px; height:110px; margin:0;" />
                 <button type="button" id="removeArtQrSelfBtn" class="btn-sm btn-red">🗑 Remove</button>
               </div>
@@ -985,76 +1033,93 @@
         </div>
 
         <div id="more-panel-artists" class="more-panel">
-          <div class="card">
-            <h3 class="card-title">📲 Studio Payment QR &amp; UPI (Customer &amp; Artist)</h3>
-            <p style="font-size:0.76rem; color:var(--text-muted); margin-top:-6px;">
-              Upload your Paytm Business QR and UPI ID for customer QR payments and artist wallet settlements.
-            </p>
-            <div class="field-group" style="margin-bottom:8px;">
-              <label for="cfgStudioUpiId">Studio UPI ID</label>
-              <input type="text" id="cfgStudioUpiId" placeholder="e.g. paytmqr5m72je@ptys" />
-            </div>
-            <div class="field-group" style="margin-bottom:8px;">
-              <label for="studioQrUploadInput">Upload Paytm Business QR Image</label>
-              <input type="file" id="studioQrUploadInput" accept="image/*" style="padding:8px;" />
-            </div>
-            <div id="adminStudioQrPreviewWrap" style="display:none; align-items:center; gap:12px; margin-bottom:10px;">
-              <img id="adminStudioQrPreviewImg" src="" alt="Studio QR" class="qr-preview-img" style="width:110px; height:110px; margin:0;" />
-              <button type="button" id="removeStudioQrBtn" class="btn-sm btn-red">🗑 Remove QR</button>
-            </div>
-            <button type="button" id="saveStudioQrSettingsBtn" class="btn-sm btn-gold" style="width:100%; padding:10px;">
-              💾 Save UPI &amp; QR Settings
+          <div class="art-subtabs" id="adminArtistsSubtabs">
+            <button type="button" class="art-sub-btn active" data-art-part="search">🔍 Search Artist</button>
+            <button type="button" class="art-sub-btn" data-art-part="verify">
+              ✅ Verify Payment <span class="art-sub-badge" id="artVerifyPendingBadge">0</span>
             </button>
+            <button type="button" class="art-sub-btn" data-art-part="payouts">💄 Bookings &amp; Payouts</button>
           </div>
 
-          <div class="card">
-            <h3 class="card-title">🧾 Artist UTR Payment Verifications</h3>
-            <div id="adminUtrVerificationsList"></div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">
-              <span>🔍 Search Artist by Name / ID / Email</span>
-              <button type="button" id="toggleAllArtistsBtn" class="btn-sm btn-purple">Show All</button>
-            </h3>
-            <input type="search" id="moreArtistSearchInput" placeholder="Search Artist Name, Email, Phone, or Artist ID..." style="padding:10px 12px; font-size:0.88rem;" />
-            <div id="moreArtistCommissionList"></div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">💄 Artist Bookings &amp; Payout Settlements</h3>
-            <div class="field-group" style="margin-bottom:10px;">
-              <label for="adminArtistFilterSelect">Filter Bookings by Artist</label>
-              <select id="adminArtistFilterSelect">
-                <option value="all">All Artist Partners</option>
-              </select>
-            </div>
-
-            <div class="kpi-mini-grid" id="admArtistPerfGrid">
-              <div class="kpi-mini"><span>Total Bookings</span><strong id="admArtTotalBk">0</strong></div>
-              <div class="kpi-mini"><span>Completed</span><strong style="color:var(--income);" id="admArtCompBk">0</strong></div>
-              <div class="kpi-mini"><span>Pending</span><strong style="color:var(--warn);" id="admArtPendBk">0</strong></div>
-            </div>
-
-            <div class="stats-grid" style="margin-bottom:10px;">
-              <div class="stat-card" style="background:linear-gradient(135deg, #B45309 0%, #F59E0B 100%); padding:12px;">
-                <div class="stat-label" style="font-size:0.75rem;">📤 Payable to Artist (+)</div>
-                <div class="stat-value" style="font-size:1.2rem;" id="admArtUnpaidTotal">₹0</div>
-                <div style="font-size:0.65rem; opacity:0.9;">(Collected by Studio)</div>
+          <!-- Part 1: Search Artist + Studio QR/UPI -->
+          <div id="art-part-search" class="art-part-panel">
+            <div class="card">
+              <h3 class="card-title">📲 Studio Payment QR &amp; UPI (Customer &amp; Artist)</h3>
+              <p style="font-size:0.76rem; color:var(--text-muted); margin-top:-6px;">
+                Upload your Paytm Business QR and UPI ID for customer QR payments and artist wallet settlements.
+              </p>
+              <div class="field-group" style="margin-bottom:8px;">
+                <label for="cfgStudioUpiId">Studio UPI ID</label>
+                <input type="text" id="cfgStudioUpiId" placeholder="e.g. paytmqr5m72je@ptys" />
               </div>
-              <div class="stat-card expense" style="padding:12px;">
-                <div class="stat-label" style="font-size:0.75rem;">📥 Receivable from Artist (−)</div>
-                <div class="stat-value" style="font-size:1.2rem;" id="admArtCashDueTotal">₹0</div>
-                <div style="font-size:0.65rem; opacity:0.9;">(Cash collected by Artist)</div>
+              <div class="field-group" style="margin-bottom:8px;">
+                <label for="studioQrUploadInput">Upload Paytm Business QR Image</label>
+                <input type="file" id="studioQrUploadInput" accept="image/*" style="padding:8px;" />
               </div>
+              <div id="adminStudioQrPreviewWrap" style="display:none; align-items:center; gap:12px; margin-bottom:10px; flex-wrap:wrap;">
+                <img id="adminStudioQrPreviewImg" src="" alt="Studio QR" class="qr-preview-img" style="width:110px; height:110px; margin:0;" />
+                <button type="button" id="removeStudioQrBtn" class="btn-sm btn-red">🗑 Remove QR</button>
+              </div>
+              <button type="button" id="saveStudioQrSettingsBtn" class="btn-sm btn-gold" style="width:100%; padding:10px;">
+                💾 Save UPI &amp; QR Settings
+              </button>
             </div>
 
-            <div style="background:var(--surface-soft); border:1px solid var(--border); padding:10px 12px; border-radius:12px; font-size:0.8rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span id="admArtNetSummary">Total Earnings: ₹0 • Settled: 0/0</span>
-              <button type="button" id="releaseSelectedArtistPayoutBtn" class="btn-sm btn-green" style="display:none;">✅ Settle All Pending</button>
+            <div class="card">
+              <h3 class="card-title">
+                <span>🔍 Search Artist by Name / ID / Email</span>
+                <button type="button" id="toggleAllArtistsBtn" class="btn-sm btn-purple">Show All</button>
+              </h3>
+              <input type="search" id="moreArtistSearchInput" placeholder="Search Artist Name, Email, Phone, or Artist ID..." style="padding:10px 12px; font-size:0.88rem;" />
+              <div id="moreArtistCommissionList"></div>
             </div>
+          </div>
 
-            <div id="adminArtistPayoutsList"></div>
+          <!-- Part 2: Verify Payment (UTR) -->
+          <div id="art-part-verify" class="art-part-panel" style="display:none;">
+            <div class="card">
+              <h3 class="card-title">🧾 Artist UTR Payment Verifications</h3>
+              <div id="adminUtrVerificationsList"></div>
+            </div>
+          </div>
+
+          <!-- Part 3: Bookings & Payouts -->
+          <div id="art-part-payouts" class="art-part-panel" style="display:none;">
+            <div class="card">
+              <h3 class="card-title">💄 Artist Bookings &amp; Payout Settlements</h3>
+              <div class="field-group" style="margin-bottom:10px;">
+                <label for="adminArtistFilterSelect">Filter Bookings by Artist</label>
+                <select id="adminArtistFilterSelect">
+                  <option value="all">All Artist Partners</option>
+                </select>
+              </div>
+
+              <div class="kpi-mini-grid" id="admArtistPerfGrid">
+                <div class="kpi-mini"><span>Total Bookings</span><strong id="admArtTotalBk">0</strong></div>
+                <div class="kpi-mini"><span>Completed</span><strong style="color:var(--income);" id="admArtCompBk">0</strong></div>
+                <div class="kpi-mini"><span>Pending</span><strong style="color:var(--warn);" id="admArtPendBk">0</strong></div>
+              </div>
+
+              <div class="stats-grid" style="margin-bottom:10px;">
+                <div class="stat-card income" style="padding:12px;">
+                  <div class="stat-label" style="font-size:0.75rem;">+ Receivable from Artist</div>
+                  <div class="stat-value" style="font-size:1.2rem;" id="admArtCashDueTotal">+₹0</div>
+                  <div style="font-size:0.65rem; opacity:0.9;">(After approved UTRs)</div>
+                </div>
+                <div class="stat-card expense" style="padding:12px; background:var(--loss-grad);">
+                  <div class="stat-label" style="font-size:0.75rem;">− Payable to Artist</div>
+                  <div class="stat-value" style="font-size:1.2rem;" id="admArtUnpaidTotal">−₹0</div>
+                  <div style="font-size:0.65rem; opacity:0.9;">(Collected by Studio)</div>
+                </div>
+              </div>
+
+              <div style="background:var(--surface-soft); border:1px solid var(--border); padding:10px 12px; border-radius:12px; font-size:0.8rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span id="admArtNetSummary">Total Earnings: ₹0 • Settled: 0/0</span>
+                <button type="button" id="releaseSelectedArtistPayoutBtn" class="btn-sm btn-green" style="display:none;">✅ Settle All Pending</button>
+              </div>
+
+              <div id="adminArtistPayoutsList"></div>
+            </div>
           </div>
         </div>
 
@@ -1065,7 +1130,7 @@
               Upload a Bridal / Studio photo to display on the Customer Home Hero Card.
             </p>
             <input type="file" id="heroBannerUploadInput" accept="image/*" style="padding:9px; margin-bottom:10px;" />
-            <div id="heroBannerPreviewWrap" style="display:none; align-items:center; gap:10px;">
+            <div id="heroBannerPreviewWrap" style="display:none; align-items:center; gap:10px; flex-wrap:wrap;">
               <img id="heroBannerPreviewImg" src="" alt="Hero Banner" style="width:96px; height:64px; border-radius:12px; object-fit:cover; border:1.5px solid var(--gold-dark);" />
               <button type="button" id="resetHeroBannerBtn" class="btn-sm btn-red">↺ Reset Default</button>
             </div>
@@ -1111,7 +1176,7 @@
               <div class="field-group">
                 <label for="srvImageInput">Upload Service Image</label>
                 <input type="file" id="srvImageInput" accept="image/*" style="padding:9px;" />
-                <div id="srvImagePreviewWrap" style="display:none; margin-top:10px; align-items:center; gap:10px;">
+                <div id="srvImagePreviewWrap" style="display:none; margin-top:10px; align-items:center; gap:10px; flex-wrap:wrap;">
                   <img id="srvImagePreview" src="" alt="Preview" style="width:74px; height:74px; border-radius:14px; object-fit:cover; border:2px solid var(--gold-dark);" />
                   <button type="button" id="removeSrvImgBtn" class="btn-sm btn-red">❌ Remove Image</button>
                 </div>
@@ -1281,7 +1346,7 @@
               <div class="field-group" style="margin-bottom:8px;">
                 <label for="occImageUploadInput" style="font-size:0.76rem;">Circle Photo (Optional — replaces emoji)</label>
                 <input type="file" id="occImageUploadInput" accept="image/*" style="padding:8px; font-size:0.82rem;" />
-                <div id="occImgPreviewWrap" style="display:none; margin-top:6px; align-items:center; gap:8px;">
+                <div id="occImgPreviewWrap" style="display:none; margin-top:6px; align-items:center; gap:8px; flex-wrap:wrap;">
                   <img id="occImgPreview" src="" alt="Occasion" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1.5px solid var(--pink);" />
                   <button type="button" id="removeOccImgBtn" class="btn-sm btn-red" style="padding:4px 8px; font-size:0.72rem;">Remove</button>
                 </div>
@@ -1766,7 +1831,7 @@
     let selectedServiceId = "s1", selectedAddons = new Set();
     let selectedOccasionFilter = "All", selectedLookCategory = "All";
     let selectedVenueType = "studio", selectedCustPayMode = "pay_to_artist_or_studio";
-    let adminBookingSegment = "all", showAllArtistsInMore = false;
+    let adminBookingSegment = "all", adminArtistPart = "search", showAllArtistsInMore = false;
     let dailyWindowDays = 7, currentEntryType = "income";
     let isSignupMode = false, activeTab = "cust-book", unsubscribers = [];
     let knownBookingIds = new Set(), initialBookingsLoaded = false;
@@ -2286,16 +2351,39 @@
     $("bellBtn").addEventListener("click", () => switchTab("admin-bookings"));
     $("liveAlertBanner").addEventListener("click", () => switchTab((currentRole === "admin" || currentRole === "artist") ? "admin-bookings" : "cust-mybookings"));
 
-    function openMoreSubtab(target) {
+    function switchAdminArtistsPart(partName) {
+      adminArtistPart = partName;
+      document.querySelectorAll("#adminArtistsSubtabs .art-sub-btn").forEach((b) => b.classList.toggle("active", b.dataset.artPart === partName));
+      document.querySelectorAll(".art-part-panel").forEach((p) => { p.style.display = (p.id === `art-part-${partName}`) ? "block" : "none"; });
+      if (partName === "search") renderMoreArtistSearchList();
+      else if (partName === "verify") renderAdminUtrVerifications();
+      else if (partName === "payouts") renderAdminArtistPayoutsDashboard();
+    }
+    document.querySelectorAll("#adminArtistsSubtabs .art-sub-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchAdminArtistsPart(btn.dataset.artPart));
+    });
+
+    function updateArtistVerifyBadge() {
+      const pendingCount = walletPayments.filter((w) => w.status === "pending").length;
+      const badge = $("artVerifyPendingBadge");
+      if (!badge) return;
+      if (pendingCount > 0) { badge.textContent = pendingCount; badge.style.display = "inline-block"; }
+      else badge.style.display = "none";
+    }
+
+    function openMoreSubtab(target, artistPart = null) {
       switchTab("admin-settings");
       document.querySelectorAll(".more-sub-btn").forEach((b) => b.classList.toggle("active", b.dataset.more === target));
       document.querySelectorAll(".more-panel").forEach((p) => p.style.display = (p.id === `more-panel-${target}`) ? "block" : "none");
-      if (target === "artists") { renderAdminUtrVerifications(); renderMoreArtistSearchList(); renderAdminArtistPayoutsDashboard(); }
+      if (target === "artists") {
+        updateArtistVerifyBadge();
+        switchAdminArtistsPart(artistPart || adminArtistPart || "search");
+      }
       else if (target === "reviews") renderAdminReviewsList();
       else if (target === "cats") renderOccasionControls();
     }
     document.querySelectorAll(".more-sub-btn").forEach((btn) => btn.addEventListener("click", () => openMoreSubtab(btn.dataset.more)));
-    $("dashArtistShareCard")?.addEventListener("click", () => openMoreSubtab("artists"));
+    $("dashArtistShareCard")?.addEventListener("click", () => openMoreSubtab("artists", "payouts"));
 
     async function acceptBookingAtomically(bookingId) {
       if (!currentUser || currentRole !== "artist") return;
@@ -2380,23 +2468,42 @@
       } catch (err) { showToast("❌ Failed to save payout details"); } finally { btn.disabled = false; }
     });
 
+    /* PARTIAL UTR WALLET CALCULATION (SYNCED FOR ARTIST & ADMIN) */
     function computeArtistWalletMetrics(artistUid, commPct) {
       const myCompleted = bookings.filter((b) => b.status === "completed" && b.completedByUid === artistUid);
       const myUtrList = walletPayments.filter((w) => w.artistUid === artistUid);
-      let totalEarned = 0, pendingFromStudio = 0, dueToStudio = 0;
+      let totalEarned = 0, pendingFromStudio = 0, rawDueToStudio = 0, lastSettledAtSec = 0;
+
       myCompleted.forEach((b) => {
         const bill = Number(b.price) || 0;
         const cAmt = Number(b.artistCommissionAmt) || Math.round(bill * (commPct / 100));
         const sShare = Math.max(0, bill - cAmt);
         const collectedBy = b.paymentCollectedBy || "studio";
         totalEarned += cAmt;
-        if (b.artistPayoutStatus !== "paid") {
-          if (collectedBy === "artist") dueToStudio += sShare;
+        if (b.artistPayoutStatus === "paid") {
+          const paidSec = Number(b.artistPaidAt?.seconds || b.completedAt?.seconds || 0);
+          if (paidSec > lastSettledAtSec) lastSettledAtSec = paidSec;
+        } else {
+          if (collectedBy === "artist") rawDueToStudio += sShare;
           else pendingFromStudio += cAmt;
         }
       });
-      const effectiveDueToStudio = dueToStudio;
-      return { myCompleted, myUtrList, totalEarned, pendingFromStudio, dueToStudio: effectiveDueToStudio, netWalletBalance: pendingFromStudio - effectiveDueToStudio };
+
+      const approvedUtrPaid = myUtrList
+        .filter((w) => w.status === "approved" && !w.settledWithBooking && (Number(w.approvedAt?.seconds || w.createdAt?.seconds || 0) >= lastSettledAtSec))
+        .reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+
+      const effectiveDueToStudio = Math.max(0, rawDueToStudio - approvedUtrPaid);
+      const extraCreditFromUtr = Math.max(0, approvedUtrPaid - rawDueToStudio);
+      const adjustedPendingFromStudio = Math.max(0, pendingFromStudio - extraCreditFromUtr);
+
+      return {
+        myCompleted, myUtrList, totalEarned,
+        pendingFromStudio: adjustedPendingFromStudio,
+        dueToStudio: effectiveDueToStudio,
+        approvedUtrPaid,
+        netWalletBalance: adjustedPendingFromStudio - effectiveDueToStudio
+      };
     }
 
     function renderArtistWalletAndEarnings() {
@@ -2407,28 +2514,28 @@
       const { myCompleted, myUtrList, totalEarned, pendingFromStudio, dueToStudio, netWalletBalance } = computeArtistWalletMetrics(currentUser.uid, commPct);
 
       if ($("artNetSettlementBanner")) $("artNetSettlementBanner").innerHTML = `Total Income: <strong style="color:var(--gold-light); font-size:1.05rem;">${formatINR(totalEarned)}</strong> <span style="opacity:0.85;">(${myCompleted.length} Completed)</span>`;
-      if ($("artPendingFromStudio")) $("artPendingFromStudio").textContent = formatINR(pendingFromStudio);
-      if ($("artDueToStudio")) $("artDueToStudio").textContent = formatINR(dueToStudio);
+      if ($("artPendingFromStudio")) $("artPendingFromStudio").textContent = `+${formatINR(pendingFromStudio)}`;
+      if ($("artDueToStudio")) $("artDueToStudio").textContent = `−${formatINR(dueToStudio)}`;
 
       const balBox = $("artistWalletBox"), balNum = $("artistWalletBalanceNum"), balLbl = $("artistWalletStatusLabel"), balExp = $("artistWalletExplainText"), payWrap = $("artistPayDueActionWrap");
       if (balBox && balNum && balLbl && balExp) {
         if (netWalletBalance > 0) {
           balBox.className = "wallet-bal-box plus"; balNum.className = "wallet-bal-num plus";
-          balLbl.textContent = "➕ Plus Balance (Company Will Pay You)"; balNum.textContent = `+${formatINR(netWalletBalance)}`;
+          balLbl.textContent = "➕ Plus Balance (Studio Owes You)"; balNum.textContent = `+${formatINR(netWalletBalance)}`;
           balExp.textContent = `Studio owes you ${formatINR(netWalletBalance)}. Once Admin settles, it updates automatically.`;
           if (payWrap) payWrap.style.display = "none";
         } else if (netWalletBalance < 0) {
           const absDue = Math.abs(netWalletBalance);
           balBox.className = "wallet-bal-box minus"; balNum.className = "wallet-bal-num minus";
-          balLbl.textContent = "➖ Minus Balance (You Need to Pay Company)"; balNum.textContent = `−${formatINR(absDue)}`;
-          balExp.textContent = `You collected cash from customers. Tap below to pay ${formatINR(absDue)} via QR & submit UTR.`;
+          balLbl.textContent = "− Minus Balance (You Owe Studio)"; balNum.textContent = `−${formatINR(absDue)}`;
+          balExp.textContent = `You owe Studio ${formatINR(absDue)}. Pay full or partial amount via QR & submit UTR.`;
           if (payWrap) payWrap.style.display = "block";
           if ($("payDueBtnAmt")) $("payDueBtnAmt").textContent = formatINR(absDue);
           if ($("qrPayTargetAmt")) $("qrPayTargetAmt").textContent = formatINR(absDue);
-          if ($("utrAmountInput") && !$("utrAmountInput").value) $("utrAmountInput").value = absDue;
+          if ($("utrAmountInput")) $("utrAmountInput").value = absDue;
         } else {
           balBox.className = "wallet-bal-box zero"; balNum.className = "wallet-bal-num zero";
-          balLbl.textContent = "✨ Wallet Settled"; balNum.textContent = "₹0";
+          balLbl.textContent = "✨ Settled"; balNum.textContent = "₹0";
           balExp.textContent = "No pending dues either way.";
           if (payWrap) payWrap.style.display = "none";
         }
@@ -2436,7 +2543,7 @@
 
       if (utrBox) {
         utrBox.innerHTML = !myUtrList.length ? `<div class="empty-state" style="padding:12px;">No UTR payment requests submitted yet.</div>` :
-          myUtrList.map((w) => `<div class="entry-item" style="margin-bottom:8px; padding:10px 12px;"><div class="entry-left"><div class="entry-cat">💳 ${formatINR(w.amount)} <span class="mode-tag">UTR: ${escapeHTML(w.utr)}</span></div><div class="entry-date">${w.status === "approved" ? `<span class="status-badge st-confirmed">✅ Verified</span>` : w.status === "rejected" ? `<span class="status-badge st-cancelled">❌ Rejected</span>` : `<span class="status-badge st-pending">⏳ Pending Admin</span>`}</div></div></div>`).join("");
+          myUtrList.map((w) => `<div class="entry-item" style="margin-bottom:8px; padding:10px 12px;"><div class="entry-left"><div class="entry-cat">💳 ${formatINR(w.amount)} <span class="mode-tag">UTR: ${escapeHTML(w.utr)}</span></div><div class="entry-date">${w.status === "approved" ? `<span class="status-badge st-confirmed">✅ Approved</span>` : w.status === "rejected" ? `<span class="status-badge st-cancelled">❌ Rejected</span>` : `<span class="status-badge st-pending">⏳ Pending Admin</span>`}</div></div></div>`).join("");
       }
 
       if (!myCompleted.length) { box.innerHTML = `<div class="empty-state">No completed bookings yet.</div>`; return; }
@@ -2459,7 +2566,7 @@
       if (amt <= 0 || !utr) { showToast("⚠️ Enter valid amount and UTR number"); return; }
       const btn = $("submitArtistUtrBtn"); btn.disabled = true;
       try {
-        await addDoc(WALLET_PAYMENTS_COL, { artistUid: currentUser.uid, artistName: currentUserProfile?.name || (currentUser.email || "Partner").split("@")[0], artistEmail: currentUser.email || "", amount: amt, utr, status: "pending", createdAt: serverTimestamp() });
+        await addDoc(WALLET_PAYMENTS_COL, { artistUid: currentUser.uid, artistName: currentUserProfile?.name || (currentUser.email || "Partner").split("@")[0], artistEmail: currentUser.email || "", amount: amt, utr, status: "pending", settledWithBooking: false, createdAt: serverTimestamp() });
         $("utrNumberInput").value = ""; $("artistQrPayPanel").style.display = "none"; showToast("✅ UTR submitted! Admin will verify shortly.");
       } catch (err) { showToast("❌ Could not submit UTR"); } finally { btn.disabled = false; }
     });
@@ -2503,8 +2610,9 @@
       } catch (err) { showToast("❌ Current password is incorrect"); } finally { btn.disabled = false; }
     });
 
-    /* ADMIN UTR VERIFICATION & ARTIST SETTLEMENTS */
+    /* ADMIN UTR VERIFICATION (PARTIAL SAFE) & ARTIST SETTLEMENTS */
     function renderAdminUtrVerifications() {
+      updateArtistVerifyBadge();
       const box = $("adminUtrVerificationsList"); if (!box) return;
       if (!walletPayments.length) { box.innerHTML = `<div class="empty-state" style="padding:12px;">No UTR payment submissions yet.</div>`; return; }
       box.innerHTML = walletPayments.map((w) => {
@@ -2514,15 +2622,14 @@
       }).join("");
       box.querySelectorAll("button[data-approve-utr]").forEach((btn) => btn.addEventListener("click", async () => {
         const wId = btn.dataset.approveUtr, payObj = walletPayments.find((x) => x.id === wId); if (!payObj) return;
-        await updateDoc(doc(WALLET_PAYMENTS_COL, wId), { status: "approved", approvedAt: serverTimestamp() });
-        let rem = Number(payObj.amount) || 0;
-        for (const bk of bookings.filter((b) => b.status === "completed" && b.completedByUid === payObj.artistUid && b.paymentCollectedBy === "artist" && b.artistPayoutStatus !== "paid")) {
-          const share = Math.max(0, (Number(bk.price) || 0) - (Number(bk.artistCommissionAmt) || 0));
-          if (rem >= share && share > 0) { rem -= share; await updateDoc(doc(BOOKINGS_COL, bk.id), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() }); }
-        }
-        showToast(`✅ Approved ${formatINR(payObj.amount)} UTR!`);
+        await updateDoc(doc(WALLET_PAYMENTS_COL, wId), { status: "approved", settledWithBooking: false, approvedAt: serverTimestamp() });
+        showToast(`✅ Approved ${formatINR(payObj.amount)} UTR! Due reduced.`);
+        renderAdminArtistPayoutsDashboard(); renderMoreArtistSearchList();
       }));
-      box.querySelectorAll("button[data-reject-utr]").forEach((btn) => btn.addEventListener("click", async () => { await updateDoc(doc(WALLET_PAYMENTS_COL, btn.dataset.rejectUtr), { status: "rejected" }); showToast("❌ UTR marked as rejected"); }));
+      box.querySelectorAll("button[data-reject-utr]").forEach((btn) => btn.addEventListener("click", async () => {
+        await updateDoc(doc(WALLET_PAYMENTS_COL, btn.dataset.rejectUtr), { status: "rejected" });
+        showToast("❌ UTR marked as rejected");
+      }));
     }
 
     $("toggleAllArtistsBtn")?.addEventListener("click", () => { showAllArtistsInMore = !showAllArtistsInMore; $("toggleAllArtistsBtn").textContent = showAllArtistsInMore ? "Hide All" : "Show All"; renderMoreArtistSearchList(); });
@@ -2538,11 +2645,11 @@
       if (!matched.length) { moreBox.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">No match found.</div>`; return; }
       moreBox.innerHTML = matched.map((a) => {
         const pct = getEffectiveArtistCommPct(a), wM = computeArtistWalletMetrics(a.uid, pct);
-        const wBalText = wM.netWalletBalance > 0 ? `<span style="color:var(--income);">+${formatINR(wM.netWalletBalance)}</span>` : wM.netWalletBalance < 0 ? `<span style="color:#FF75A0;">−${formatINR(Math.abs(wM.netWalletBalance))}</span>` : `<span style="color:var(--gold-dark);">₹0</span>`;
+        const wBalText = wM.netWalletBalance > 0 ? `<span style="color:#FF75A0;">−${formatINR(wM.netWalletBalance)} Payable</span>` : wM.netWalletBalance < 0 ? `<span style="color:var(--income);">+${formatINR(Math.abs(wM.netWalletBalance))} Receivable</span>` : `<span style="color:var(--gold-dark);">₹0 Settled</span>`;
         return `<div class="artist-quick-item" style="flex-direction:column; align-items:stretch;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div style="min-width:0; flex:1;"><strong style="font-size:0.9rem; color:var(--gold-dark); display:block;">💄 ${escapeHTML(a.name || "Artist")}</strong><span style="font-size:0.72rem; color:var(--text-muted); display:block;">Wallet: ${wBalText} • ${escapeHTML(a.email)}</span></div><div style="display:flex; align-items:center; gap:5px; flex-shrink:0;"><input type="number" id="moreComm_${escapeHTML(a.uid)}" value="${pct}" min="0" max="100" style="width:62px; padding:6px; font-size:0.84rem; border-radius:9px; text-align:center;" /><button type="button" class="btn-sm btn-gold" data-quick-comm-uid="${escapeHTML(a.uid)}">Save %</button></div></div><div style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap; margin-top:6px;"><button type="button" class="btn-sm btn-rose-gold" style="padding:4px 10px; font-size:0.72rem;" data-view-artist-payout="${escapeHTML(a.uid)}">🏦 Bank / UPI / QR</button><button type="button" class="btn-sm btn-purple" style="padding:4px 10px; font-size:0.72rem;" data-select-artist-ledger="${escapeHTML(a.uid)}">📊 View Full Settlement Record</button></div></div>`;
       }).join("");
       moreBox.querySelectorAll("button[data-quick-comm-uid]").forEach((btn) => btn.addEventListener("click", async () => { const uid = btn.dataset.quickCommUid, pct = Math.min(100, Math.max(0, Number(document.getElementById("moreComm_" + uid)?.value) || 0)); await updateDoc(doc(USERS_COL, uid), { commissionPct: pct }); showToast(`💰 Commission saved as ${pct}%!`); }));
-      moreBox.querySelectorAll("button[data-select-artist-ledger]").forEach((btn) => btn.addEventListener("click", () => { const sel = $("adminArtistFilterSelect"); if (sel) { sel.value = btn.dataset.selectArtistLedger; renderAdminArtistPayoutsDashboard(); sel.scrollIntoView({ behavior: "smooth", block: "center" }); } }));
+      moreBox.querySelectorAll("button[data-select-artist-ledger]").forEach((btn) => btn.addEventListener("click", () => { const sel = $("adminArtistFilterSelect"); if (sel) { sel.value = btn.dataset.selectArtistLedger; } openMoreSubtab("artists", "payouts"); }));
       moreBox.querySelectorAll("button[data-view-artist-payout]").forEach((btn) => btn.addEventListener("click", () => window.openAdminArtistPayoutModal(btn.dataset.viewArtistPayout)));
     }
 
@@ -2557,8 +2664,8 @@
           <strong style="font-size:1rem; color:var(--gold-dark);">💄 ${escapeHTML(a.name || "Artist")}</strong>
           <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(a.email || "")}${a.phone ? " • " + escapeHTML(a.phone) : ""}</div>
           <div style="margin-top:6px; font-size:0.84rem;">
-            Studio Owes Artist (+): <strong style="color:var(--income);">${formatINR(wM.pendingFromStudio)}</strong><br>
-            Artist Owes Studio (−): <strong style="color:#FF75A0;">${formatINR(wM.dueToStudio)}</strong>
+            Receivable from Artist (+): <strong style="color:var(--income);">+${formatINR(wM.dueToStudio)}</strong><br>
+            Payable to Artist (−): <strong style="color:#FF75A0;">−${formatINR(wM.pendingFromStudio)}</strong>
           </div>
         </div>
         <div style="background:var(--surface-soft); padding:10px; border-radius:12px; border:1px solid var(--border); margin-bottom:10px;">
@@ -2596,15 +2703,19 @@
       if ($("admArtPendBk")) $("admArtPendBk").textContent = allArt.filter((b) => b.status !== "completed" && b.status !== "cancelled").length;
 
       let unpaidToArtistSum = 0, cashDueFromArtistSum = 0, totalArtistEarnings = 0, settledCount = 0;
-      compArt.forEach((b) => {
-        const gross = Number(b.price) || 0, cAmt = Number(b.artistCommissionAmt) || 0, sAmt = Math.max(0, gross - cAmt);
-        totalArtistEarnings += cAmt;
-        if (b.artistPayoutStatus === "paid") settledCount += 1;
-        else if ((b.paymentCollectedBy || "studio") === "artist") cashDueFromArtistSum += sAmt;
-        else unpaidToArtistSum += cAmt;
+      const targetArtists = selUid === "all" ? artistsList : artistsList.filter((a) => a.uid === selUid);
+      targetArtists.forEach((a) => {
+        const wM = computeArtistWalletMetrics(a.uid, getEffectiveArtistCommPct(a));
+        cashDueFromArtistSum += wM.dueToStudio;
+        unpaidToArtistSum += wM.pendingFromStudio;
       });
-      if ($("admArtUnpaidTotal")) $("admArtUnpaidTotal").textContent = formatINR(unpaidToArtistSum);
-      if ($("admArtCashDueTotal")) $("admArtCashDueTotal").textContent = formatINR(cashDueFromArtistSum);
+      compArt.forEach((b) => {
+        totalArtistEarnings += Number(b.artistCommissionAmt) || 0;
+        if (b.artistPayoutStatus === "paid") settledCount += 1;
+      });
+
+      if ($("admArtUnpaidTotal")) $("admArtUnpaidTotal").textContent = `−${formatINR(unpaidToArtistSum)}`;
+      if ($("admArtCashDueTotal")) $("admArtCashDueTotal").textContent = `+${formatINR(cashDueFromArtistSum)}`;
       if ($("admArtNetSummary")) $("admArtNetSummary").textContent = `Total Earnings: ${formatINR(totalArtistEarnings)} • Settled: ${settledCount}/${compArt.length}`;
       const unsettledCount = compArt.filter((b) => b.artistPayoutStatus !== "paid").length;
       if (releaseAllBtn) { releaseAllBtn.style.display = unsettledCount > 0 ? "inline-block" : "none"; releaseAllBtn.textContent = `✅ Settle All ${unsettledCount} Pending`; }
@@ -2613,18 +2724,29 @@
       box.innerHTML = compArt.map((b) => {
         const gross = Number(b.price) || 0, pct = Number(b.artistCommissionPct) || 0, cAmt = Number(b.artistCommissionAmt) || 0, sAmt = Math.max(0, gross - cAmt), collectedBy = b.paymentCollectedBy || "studio", isSettled = b.artistPayoutStatus === "paid";
         const badgeHtml = isSettled ? `<span class="status-badge st-confirmed">✅ Settled</span>` : collectedBy === "artist" ? `<span class="status-badge st-cancelled">💵 Cash with Artist</span>` : `<span class="status-badge st-pending">🏦 Studio Payment</span>`;
-        const settleExplain = isSettled ? `<span style="color:var(--income); font-weight:700;">Account Settled</span>` : collectedBy === "artist" ? `<span style="color:#FF75A0; font-weight:700;">Collect from Artist: ${formatINR(sAmt)}</span>` : `<span style="color:var(--gold-dark); font-weight:700;">Pay Artist: ${formatINR(cAmt)}</span>`;
+        const settleExplain = isSettled ? `<span style="color:var(--income); font-weight:700;">Account Settled</span>` : collectedBy === "artist" ? `<span style="color:var(--income); font-weight:700;">Receivable: +${formatINR(sAmt)}</span>` : `<span style="color:#FF75A0; font-weight:700;">Payable: −${formatINR(cAmt)}</span>`;
         const actionBtnHtml = isSettled ? `<button type="button" class="btn-sm btn-red" data-payout-id="${escapeHTML(b.id)}" data-payout-state="unpaid">↩️ Mark Unsettled</button>` : collectedBy === "artist" ? `<button type="button" class="btn-sm btn-green" data-payout-id="${escapeHTML(b.id)}" data-payout-state="paid">✅ Cash Received (${formatINR(sAmt)})</button>` : `<button type="button" class="btn-sm btn-green" data-payout-id="${escapeHTML(b.id)}" data-payout-state="paid">✅ Mark Paid (${formatINR(cAmt)})</button>`;
         return `<div class="booking-card" style="border-left:4px solid ${isSettled ? "var(--income)" : collectedBy === "artist" ? "var(--pink)" : "#f59e0b"};"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div><strong style="font-size:0.95rem; color:var(--gold-dark);">💄 Artist: ${escapeHTML(b.completedByName || "Partner")}</strong><div style="font-size:0.86rem; font-weight:700; margin-top:2px;">${escapeHTML(b.serviceName)} — Bill ${formatINR(gross)}</div><div style="font-size:0.75rem; color:var(--text-muted);">👤 Customer: ${escapeHTML(b.customerName)} • 📅 ${escapeHTML(b.date)}</div></div>${badgeHtml}</div><div style="background:var(--surface-soft); padding:8px 10px; border-radius:10px; margin-top:8px; font-size:0.78rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;"><span>Comm (${pct}%): <strong>${formatINR(cAmt)}</strong> | Studio Net: <strong>${formatINR(sAmt)}</strong></span>${settleExplain}</div><div style="margin-top:8px; display:flex; justify-content:flex-end;">${actionBtnHtml}</div></div>`;
       }).join("");
-      box.querySelectorAll("button[data-payout-id]").forEach((btn) => btn.addEventListener("click", async () => { await updateDoc(doc(BOOKINGS_COL, btn.dataset.payoutId), { artistPayoutStatus: btn.dataset.payoutState, artistPaidAt: btn.dataset.payoutState === "paid" ? serverTimestamp() : null }); showToast(btn.dataset.payoutState === "paid" ? "✅ Marked as Settled!" : "⏳ Reverted to Unsettled"); }));
+      box.querySelectorAll("button[data-payout-id]").forEach((btn) => btn.addEventListener("click", async () => {
+        const bkId = btn.dataset.payoutId, nextState = btn.dataset.payoutState, bkObj = bookings.find((x) => x.id === bkId);
+        await updateDoc(doc(BOOKINGS_COL, bkId), { artistPayoutStatus: nextState, artistPaidAt: nextState === "paid" ? serverTimestamp() : null });
+        if (nextState === "paid" && bkObj?.completedByUid) {
+          const wBatch = writeBatch(db);
+          walletPayments.filter((w) => w.artistUid === bkObj.completedByUid && w.status === "approved" && !w.settledWithBooking).forEach((w) => wBatch.update(doc(WALLET_PAYMENTS_COL, w.id), { settledWithBooking: true }));
+          await wBatch.commit().catch(() => {});
+        }
+        showToast(nextState === "paid" ? "✅ Marked as Settled!" : "⏳ Reverted to Unsettled");
+      }));
     }
 
     $("releaseSelectedArtistPayoutBtn")?.addEventListener("click", async () => {
       const selUid = $("adminArtistFilterSelect")?.value || "all";
       const list = bookings.filter((b) => b.status === "completed" && b.completedByUid && b.completedByRole === "artist" && b.artistPayoutStatus !== "paid" && (selUid === "all" || b.completedByUid === selUid));
       if (!list.length || !confirm(`Mark all ${list.length} pending artist services as Settled?`)) return;
-      const batch = writeBatch(db); list.forEach((b) => batch.update(doc(BOOKINGS_COL, b.id), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() }));
+      const batch = writeBatch(db);
+      list.forEach((b) => batch.update(doc(BOOKINGS_COL, b.id), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() }));
+      walletPayments.filter((w) => w.status === "approved" && !w.settledWithBooking && (selUid === "all" || w.artistUid === selUid)).forEach((w) => batch.update(doc(WALLET_PAYMENTS_COL, w.id), { settledWithBooking: true }));
       await batch.commit(); showToast(`✅ Settled ${list.length} bookings!`);
     });
 
@@ -2718,9 +2840,9 @@
           $("liveAlertText").textContent = `🔔 New Booking: ${newArrived.customerName} (${newArrived.serviceName} - ${formatINR(newArrived.price)})`;
           $("liveAlertBanner").style.display = "flex"; showToast(`🔔 New Booking: ${newArrived.customerName}`);
         }
-        renderDashboard(); renderAdminBookings(); renderAdminArtistPayoutsDashboard();
+        renderDashboard(); renderAdminBookings(); renderAdminArtistPayoutsDashboard(); renderMoreArtistSearchList();
       }));
-      unsubscribers.push(onSnapshot(WALLET_PAYMENTS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); walletPayments = list; renderAdminUtrVerifications(); renderMoreArtistSearchList(); }));
+      unsubscribers.push(onSnapshot(WALLET_PAYMENTS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); walletPayments = list; renderAdminUtrVerifications(); renderMoreArtistSearchList(); renderAdminArtistPayoutsDashboard(); }));
       unsubscribers.push(onSnapshot(TICKETS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); tickets = list; renderAdminTicketsList(); }));
       unsubscribers.push(onSnapshot(REVIEWS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); reviews = list; renderAdminReviewsList(); }));
       unsubscribers.push(onSnapshot(USERS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); allUsers = list; renderUsersControlList(); renderMoreArtistSearchList(); renderAdminArtistPayoutsDashboard(); populatePdfArtistDropdown(); }));
@@ -2756,7 +2878,7 @@
       const collectorLabel = collectedBy === "artist" ? "Artist Cash" : "Studio Payment";
       const transparentNote = isArt ? `Artist Booking (${staffName}): ${bk.customerName} | Bill: Rs.${billAmount} | Artist ${commPct}%: Rs.${commAmt} | Studio Net: Rs.${studioNetAmt}` : `Direct Studio Booking: ${bk.customerName} (${bk.customerPhone})`;
 
-      await updateDoc(doc(BOOKINGS_COL, id), { status: "completed", seenByAdmin: true, unreadForCustomer: true, completedByUid: currentUser.uid, completedByName: staffName, completedByRole: currentRole, paymentCollectedBy: isArt ? collectedBy : "studio", artistCommissionPct: commPct, artistCommissionAmt: commAmt, studioNetAmt, artistPayoutStatus: isArt ? "unpaid" : "na" });
+      await updateDoc(doc(BOOKINGS_COL, id), { status: "completed", seenByAdmin: true, unreadForCustomer: true, completedAt: serverTimestamp(), completedByUid: currentUser.uid, completedByName: staffName, completedByRole: currentRole, paymentCollectedBy: isArt ? collectedBy : "studio", artistCommissionPct: commPct, artistCommissionAmt: commAmt, studioNetAmt, artistPayoutStatus: isArt ? "unpaid" : "na" });
       await addDoc(ENTRIES_COL, { type: "income", amount: studioNetAmt, grossBill: billAmount, artistCommission: commAmt, sourceType: isArt ? "artist_booking" : "direct_booking", category: bk.serviceName || "Online Booking", date: bk.date || getTodayStr(), mode: isArt ? `${collectorLabel} (Net)` : "Cash", note: transparentNote, createdAt: serverTimestamp(), createdBy: currentUser?.email || "" });
 
       if (bk.customerUid) {
@@ -2802,7 +2924,7 @@
         };
         const st = stMap[b.status] || stMap.pending;
         const unreadCls = (b.seenByAdmin === false || b.status === "payment_processing" || (b.status === "pending" && !b.assignedArtistUid)) ? "unread" : "";
-        const msgs = Array.isArray(b.messages) ? b.messages : [];
+        const msgs = Array.isArray(b.messages) ? [...b.messages] : [];
         const isAssignedToMe = currentRole === "artist" && b.assignedArtistUid === currentUser.uid;
         const isUnassignedOpen = !b.assignedArtistUid && b.status === "pending";
 
@@ -3215,7 +3337,7 @@
       const stepsOrder = ["confirmed", "on_the_way", "arrived", "in_progress", "completed"];
       box.innerHTML = bookings.map((b) => {
         const isCancelled = b.status === "cancelled", isCompleted = b.status === "completed", isPayProc = b.status === "payment_processing";
-        const curIdx = stepsOrder.indexOf(b.status), msgs = Array.isArray(b.messages) ? b.messages : [];
+        const curIdx = stepsOrder.indexOf(b.status), msgs = Array.isArray(b.messages) ? [...b.messages] : [];
         const payInfoLine = b.paymentStatus === "paid_to_studio" ? `<div style="font-size:0.76rem; color:var(--income); margin-top:3px;">✅ Payment Verified (Paid to Surika's Glam Up)</div>` : b.paymentMode === "studio_qr" ? `<div style="font-size:0.76rem; color:var(--gold-dark); margin-top:3px;">⏳ Payment Processing • UTR: <strong>${escapeHTML(b.paymentUtr || "-")}</strong></div>` : `<div style="font-size:0.76rem; color:var(--text-muted); margin-top:3px;">💵 Payment: Cash to Artist</div>`;
         const stepsHTML = isCancelled ? `<div style="color:#FF75A0; font-size:0.82rem; font-weight:700; margin-top:8px;">❌ This booking has been cancelled.</div>` : `<div class="timeline-box">${[
           { key: "confirmed", title: "Confirmed", sub: isPayProc ? "Verifying your payment (UTR)" : b.status === "pending" ? "Waiting for Artist/Studio confirmation" : "Your booking has been confirmed" },
@@ -3435,7 +3557,6 @@
     $("addExpenseCatBtn").addEventListener("click", async () => { const v = $("newExpenseCat").value.trim(); if (!v || expenseCategories.some((c) => c.toLowerCase() === v.toLowerCase())) return; expenseCategories.push(v); $("newExpenseCat").value = ""; await saveCategoriesToCloud(); showToast("✅ Expense category added"); });
     async function saveCategoriesToCloud() { populateCategoryDropdown(); renderCategoriesTab(); await setDoc(CATEGORIES_DOC, { income: incomeCategories, expense: expenseCategories }); }
 
-    // Keyboard open hone par Sticky Bar aur Bottom Nav hide karein
     document.addEventListener("focusin", (e) => {
       if (e.target.matches("input, textarea, select")) {
         if ($("stickyBookingBar")) $("stickyBookingBar").style.display = "none";
@@ -3449,7 +3570,6 @@
       }, 150);
     });
 
-    // Booking Form screen par dikhne par Sticky Bar hide karein
     window.addEventListener("scroll", () => {
       const formCard = $("bookingFormCard"), bar = $("stickyBookingBar");
       if (!formCard || !bar || activeTab !== "cust-book") return;
