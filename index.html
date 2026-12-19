@@ -1147,7 +1147,7 @@
                 <button type="button" id="releaseSelectedArtistPayoutBtn" class="btn-sm btn-green" style="display:none;">✅ Settle All Pending</button>
               </div>
 
-              <!-- Final Net Settlement Box (Only for selected artist; UTR match retry required) -->
+              <!-- Final Net Settlement Box (Only for selected artist; UTR match retry + safe batch) -->
               <div id="admArtFinalActionBox" class="wallet-bal-box" style="display:none; margin-bottom:12px;">
                 <div id="admFinalStatusLabel" style="font-size:0.78rem; color:var(--text-muted);">Final Net Settlement</div>
                 <div id="admFinalNetValue" class="wallet-bal-num zero">₹0</div>
@@ -2537,7 +2537,7 @@
 
     /* WALLET CALCULATION (No double-minus with unsettled approved UTRs) */
     function computeArtistWalletMetrics(artistUid, commPct) {
-      const myCompleted = bookings.filter((b) => b.status === "completed" && b.completedByUid === artistUid);
+      const myCompleted = bookings.filter((b) => b.status === "completed" && (b.completedByUid === artistUid || b.assignedArtistUid === artistUid));
       const myUtrList = walletPayments.filter((w) => w.artistUid === artistUid && w.direction !== "studio_to_artist");
       const myStudioPayouts = walletPayments.filter((w) => w.artistUid === artistUid && w.direction === "studio_to_artist");
       let totalEarned = 0, rawPendingFromStudio = 0, rawDueToStudio = 0, lastSettledAtSec = 0;
@@ -2628,7 +2628,7 @@
           const batch = writeBatch(db);
           batch.update(doc(WALLET_PAYMENTS_COL, pId), { status: "verified_by_artist", verifiedAt: serverTimestamp() });
           bookings
-            .filter((b) => b.status === "completed" && b.completedByUid === currentUser.uid && b.artistPayoutStatus !== "paid")
+            .filter((b) => b.status === "completed" && (b.completedByUid === currentUser.uid || b.assignedArtistUid === currentUser.uid) && b.artistPayoutStatus !== "paid")
             .forEach((b) => batch.update(doc(BOOKINGS_COL, b.id), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() }));
           walletPayments
             .filter((w) => w.artistUid === currentUser.uid && w.status === "approved" && !w.settledWithBooking)
@@ -2844,7 +2844,7 @@
       if ($("admArtNetSummary")) $("admArtNetSummary").textContent = `Total Earnings: ${formatINR(totalArtistEarnings)} • Settled: ${settledCount}/${compArt.length}`;
       if (releaseAllBtn) releaseAllBtn.style.display = "none";
 
-      /* Final Net Settlement Box (ONLY for selected artist; clean UTR match retry) */
+      /* Final Net Settlement Box (ONLY for selected artist; clean UTR match retry + safe batch) */
       const finalBox = $("admArtFinalActionBox");
       const finalLbl = $("admFinalStatusLabel");
       const finalVal = $("admFinalNetValue");
@@ -2905,6 +2905,32 @@
           return [validMap.get(entered)];
         };
 
+        const commitSettlementBatch = async (matchedList, successMsg) => {
+          const batch = writeBatch(db);
+          matchedList.forEach((w) => {
+            batch.update(doc(WALLET_PAYMENTS_COL, w.id), { settledWithBooking: true, settledAt: serverTimestamp() });
+          });
+          bookings
+            .filter(
+              (b) =>
+                b.status === "completed" &&
+                (b.completedByUid === selArtist.uid || b.assignedArtistUid === selArtist.uid) &&
+                b.artistPayoutStatus !== "paid"
+            )
+            .forEach((b) => {
+              batch.update(doc(BOOKINGS_COL, b.id), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() });
+            });
+          try {
+            await batch.commit();
+            finalBox.style.display = "none";
+            renderAdminArtistPayoutsDashboard();
+            showToast(successMsg);
+          } catch (err) {
+            console.error("Settle batch failed:", err);
+            alert(`Settle fail hua: ${err.message || err}`);
+          }
+        };
+
         if (unsettledApprovedUtrAmt > 0) {
           finalBox.style.display = "block";
           finalBox.className = "wallet-bal-box plus";
@@ -2922,19 +2948,7 @@
           finalBtn.onclick = async () => {
             const matchedList = matchApprovedUtrRetry();
             if (!matchedList) return;
-            const batch = writeBatch(db);
-            matchedList.forEach((w) => {
-              batch.update(doc(WALLET_PAYMENTS_COL, w.id), { settledWithBooking: true, settledAt: serverTimestamp() });
-            });
-            const remainingDue = Math.max(0, wM.dueToStudio - unsettledApprovedUtrAmt);
-            if (remainingDue === 0 && wM.dueToStudio > 0) {
-              bookings
-                .filter((b) => b.status === "completed" && b.completedByUid === selArtist.uid && (b.paymentCollectedBy || "studio") === "artist" && b.artistPayoutStatus !== "paid")
-                .forEach((b) => batch.update(doc(BOOKINGS_COL, b.id), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() }));
-            }
-            await batch.commit();
-            finalBox.style.display = "none";
-            showToast(`✅ UTR matched! ${formatINR(unsettledApprovedUtrAmt)} applied.`);
+            await commitSettlementBatch(matchedList, `✅ UTR matched! ${formatINR(unsettledApprovedUtrAmt)} applied.`);
           };
         } else if (adminNet > 0) {
           finalBox.style.display = "block";
@@ -2955,16 +2969,7 @@
           finalBtn.onclick = async () => {
             const matchedList = matchApprovedUtrRetry();
             if (!matchedList) return;
-            const batch = writeBatch(db);
-            matchedList.forEach((w) => {
-              batch.update(doc(WALLET_PAYMENTS_COL, w.id), { settledWithBooking: true, settledAt: serverTimestamp() });
-            });
-            bookings
-              .filter((b) => b.status === "completed" && b.completedByUid === selArtist.uid && b.artistPayoutStatus !== "paid")
-              .forEach((b) => batch.update(doc(BOOKINGS_COL, b.id), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() }));
-            await batch.commit();
-            finalBox.style.display = "none";
-            showToast("✅ UTR matched! Settlement ₹0 ho gaya.");
+            await commitSettlementBatch(matchedList, "✅ UTR matched! Settlement ₹0 ho gaya.");
           };
         } else if (adminNet < 0) {
           const absPay = Math.abs(adminNet);
@@ -3052,8 +3057,13 @@
           const wBatch = writeBatch(db);
           wBatch.update(doc(BOOKINGS_COL, bkId), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() });
           wBatch.update(doc(WALLET_PAYMENTS_COL, matchedUtrDoc.id), { settledWithBooking: true, settledAt: serverTimestamp() });
-          await wBatch.commit().catch(() => {});
-          showToast("✅ UTR matched & marked as Settled!");
+          try {
+            await wBatch.commit();
+            showToast("✅ UTR matched & marked as Settled!");
+          } catch (err) {
+            console.error("Booking settle failed:", err);
+            alert(`Settle fail hua: ${err.message || err}`);
+          }
         } else {
           await updateDoc(doc(BOOKINGS_COL, bkId), { artistPayoutStatus: nextState, artistPaidAt: null });
           showToast("⏳ Reverted to Unsettled");
