@@ -48,11 +48,6 @@
   }
   </script>
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
   <style>
     :root {
       --bg: #0B0B0F;
@@ -91,12 +86,12 @@
 
     html, body {
       margin: 0; padding: 0;
-      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg); color: var(--text);
       min-height: 100dvh; overflow-x: hidden;
     }
 
-    h1, h2, h3, .brand-font { font-family: 'Playfair Display', Georgia, serif; }
+    h1, h2, h3, .brand-font { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 
     #splashScreen {
       position: fixed; inset: 0; z-index: 9999;
@@ -488,7 +483,7 @@
     .err-msg { color: #FF75A0; font-size: 0.85rem; margin-top: 10px; font-weight: 600; }
 
     .cust-greeting-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .cust-hello { font-family: 'Playfair Display', Georgia, serif; font-size: 1.28rem; font-weight: 700; color: var(--gold-dark); line-height: 1.15; }
+    .cust-hello { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 1.28rem; font-weight: 700; color: var(--gold-dark); line-height: 1.15; }
     .notif-enable-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; background: rgba(233, 30, 99, 0.14); border: 1px solid rgba(233, 30, 99, 0.45); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.76rem; color: #FFFFFF; }
     .notif-enable-btn { background: var(--pink-grad); color: #FFFFFF; border: none; border-radius: 999px; padding: 5px 12px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .next-session-strip { display: none; align-items: center; justify-content: space-between; gap: 8px; background: linear-gradient(90deg, #1E141C 0%, #2C1826 100%); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; font-size: 0.75rem; color: #FFFFFF; }
@@ -496,7 +491,7 @@
     .sig-hero-card { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: linear-gradient(110deg, #120C14 40%, rgba(18,12,20,0.35) 100%), var(--hero-bg-img, url('https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80')) right center / cover no-repeat; margin-bottom: 14px; box-shadow: var(--shadow); }
     .sig-hero-inner { padding: 18px 16px 14px; max-width: 72%; }
     .sig-hero-kicker { font-size: 0.65rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold-light); }
-    .sig-hero-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.32rem; color: var(--gold-dark); margin: 4px 0 6px; line-height: 1.2; }
+    .sig-hero-title { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 1.32rem; color: var(--gold-dark); margin: 4px 0 6px; line-height: 1.2; }
     .sig-hero-desc { font-size: 0.74rem; color: #E8E8E8; line-height: 1.4; margin: 0 0 8px; }
     .sig-hero-trust { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(11, 11, 15, 0.84); backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding: 8px 12px; font-size: 0.68rem; color: #E8E8E8; white-space: nowrap; overflow-x: auto; }
     .excl-slider { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
@@ -1595,7 +1590,7 @@
         <div class="card" id="publicReviewsCard">
           <h3 class="card-title">
             <span>⭐ Customer Reviews</span>
-            <span style="font-size:0.8rem; color:#FFFFFF; font-family:Poppins,sans-serif;" id="avgRatingBadge">⭐ 5.0 (0 Reviews)</span>
+            <span style="font-size:0.8rem; color:#FFFFFF; font-family:inherit;" id="avgRatingBadge">⭐ 5.0 (0 Reviews)</span>
           </h3>
           <div id="publicReviewsList">
             <div class="empty-state" style="padding:12px;">No reviews yet. Be the first to rate after your appointment!</div>
@@ -1989,7 +1984,6 @@
 
     const $ = (id) => document.getElementById(id);
 
-    /* Move Search Artist card between Search tab and Payouts tab top */
     function placeSearchArtistCard(inPayouts) {
       const card = $("searchArtistCardTemplate");
       const searchPanel = $("art-part-search");
@@ -2002,7 +1996,6 @@
       }
     }
 
-    /* Short Unique ID Helpers (AD / AR / C0015) */
     function getRolePrefix(role) {
       if (role === "admin") return "AD";
       if (role === "artist") return "AR";
@@ -2252,7 +2245,6 @@
       deferredInstallPrompt = null;
     });
 
-    /* STUDIO QR & UPI SETTINGS */
     $("studioQrUploadInput")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
       showToast("⏳ Processing QR image...");
@@ -2366,7 +2358,6 @@
       $("occCancelEditBtn").click(); await saveOccasionsToCloud(); showToast(editId ? "✅ Occasion updated" : "✅ New occasion added");
     });
 
-    /* AUTH EVENTS (Email OR Short User ID C0015 / AR... / AD...) */
     $("tabLoginMode").addEventListener("click", () => { isSignupMode = false; $("tabLoginMode").classList.add("active"); $("tabSignupMode").classList.remove("active"); $("signupNameGroup").style.display = "none"; $("signupPhoneGroup").style.display = "none"; $("referralBannerInSignup").style.display = "none"; $("forgotPassWrap").style.display = "block"; $("authSubmitBtn").textContent = "✨ Sign In"; $("authError").textContent = ""; });
     $("tabSignupMode").addEventListener("click", () => { isSignupMode = true; $("tabSignupMode").classList.add("active"); $("tabLoginMode").classList.remove("active"); $("signupNameGroup").style.display = "block"; $("signupPhoneGroup").style.display = "block"; if (localStorage.getItem("surika_ref_uid")) $("referralBannerInSignup").style.display = "block"; $("forgotPassWrap").style.display = "none"; $("authSubmitBtn").textContent = "✨ Create Account & Continue"; $("authError").textContent = ""; });
 
@@ -2684,7 +2675,6 @@
       } catch (err) { showToast("❌ Failed to save payout details"); } finally { btn.disabled = false; }
     });
 
-    /* WALLET CALCULATION (No double-minus with unsettled approved UTRs) */
     function computeArtistWalletMetrics(artistUid, commPct) {
       const myCompleted = bookings.filter((b) => b.status === "completed" && (b.completedByUid === artistUid || b.assignedArtistUid === artistUid));
       const myUtrList = walletPayments.filter((w) => w.artistUid === artistUid && w.direction !== "studio_to_artist");
@@ -2910,7 +2900,6 @@
       } catch (err) { showToast("❌ Current password is incorrect"); } finally { btn.disabled = false; }
     });
 
-    /* ADMIN UTR VERIFICATION (2 Boxes: UTR Pending / UTR Approved) */
     function renderAdminUtrVerifications() {
       updateArtistVerifyBadge();
       const box = $("adminUtrVerificationsList"); if (!box) return;
@@ -3106,7 +3095,6 @@
       if ($("admArtNetSummary")) $("admArtNetSummary").textContent = `Total Earnings: ${formatINR(totalArtistEarnings)} • Settled: ${settledCount}/${compArt.length}`;
       if (releaseAllBtn) releaseAllBtn.style.display = "none";
 
-      /* Final Net Settlement Box (ONLY for selected artist; clean UTR match retry + safe batch) */
       const finalBox = $("admArtFinalActionBox");
       const finalLbl = $("admFinalStatusLabel");
       const finalVal = $("admFinalNetValue");
@@ -3337,7 +3325,6 @@
       showToast("⚠️ Bulk settle disabled for safety.");
     });
 
-    /* REVIEWS */
     function renderPublicReviews() {
       const box = $("publicReviewsList"), badge = $("avgRatingBadge"), seeAllBtn = $("seeAllReviewsBtn"), modalList = $("allReviewsModalList");
       if (!box) return;
@@ -3381,7 +3368,6 @@
       } catch (e) { showToast("❌ Could not submit review"); }
     });
 
-    /* ADMIN FUNCTIONS */
     function initAdminDefaults() { if (!$("monthPicker").value) $("monthPicker").value = getCurrentMonthStr(); if (!$("entryDate").value) $("entryDate").value = getTodayStr(); populateCategoryDropdown(); renderCategoriesTab(); renderOccasionControls(); }
     $("btnDaily7").addEventListener("click", () => { dailyWindowDays = 7; $("btnDaily7").className = "btn-sm btn-gold"; $("btnDaily30").className = "btn-sm"; $("btnDaily30").style.background = "var(--surface-soft)"; $("btnDaily30").style.color = "#FFFFFF"; renderDailyBreakdown(); });
     $("btnDaily30").addEventListener("click", () => { dailyWindowDays = 30; $("btnDaily30").className = "btn-sm btn-gold"; $("btnDaily7").className = "btn-sm"; $("btnDaily7").style.background = "var(--surface-soft)"; $("btnDaily7").style.color = "#FFFFFF"; renderDailyBreakdown(); });
@@ -3763,7 +3749,6 @@
       }));
     }
 
-    /* CUSTOMER FUNCTIONS */
     function initCustomerDefaults(userData) {
       const today = getTodayStr(); $("bkDate").value = today; $("bkDate").min = today;
       if (userData?.name) $("bkCustName").value = userData.name;
@@ -3989,7 +3974,6 @@
       box.innerHTML = tickets.map((t) => `<div class="booking-card"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><strong style="font-size:0.94rem;">📌 ${escapeHTML(t.subject)}</strong><span class="status-badge ${t.status === "resolved" ? "st-confirmed" : "st-pending"}">${t.status === "resolved" ? "✅ Resolved" : "⏳ Open"}</span></div><div style="font-size:0.84rem; color:var(--text-muted); margin-top:6px;">${escapeHTML(t.message)}</div>${t.adminReply ? `<div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:var(--income-bg); color:var(--income); font-size:0.84rem; font-weight:600;">💬 Admin Reply: ${escapeHTML(t.adminReply)}</div>` : ""}</div>`).join("");
     }
 
-    /* ACCOUNTING & PDF EXPORTS */
     function setEntryType(type) { currentEntryType = type; $("btnTypeIncome").className = type === "income" ? "type-btn active-income" : "type-btn"; $("btnTypeExpense").className = type === "expense" ? "type-btn active-expense" : "type-btn"; populateCategoryDropdown(); }
     $("btnTypeIncome").addEventListener("click", () => setEntryType("income"));
     $("btnTypeExpense").addEventListener("click", () => setEntryType("expense"));
@@ -4110,7 +4094,6 @@
       docPdf.save(`Surikas_Studio_Statement_${rangeLabel.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`); showToast("📄 Studio PDF downloaded!");
     };
 
-    /* ARTIST PDF DOWNLOAD WITH DATE FILTER */
     window.toggleArtistPdfInputs = function () {
       const type = document.getElementById("artistPdfFilterType")?.value || "duration";
       if (document.getElementById("artistPdfDurationBox")) document.getElementById("artistPdfDurationBox").style.display = type === "duration" ? "flex" : "none";
