@@ -1112,7 +1112,6 @@
             <button type="button" class="art-sub-btn" data-art-part="payouts">💄 Bookings &amp; Payouts</button>
           </div>
 
-          <!-- Part 1: Search Artist + Studio QR/UPI -->
           <div id="art-part-search" class="art-part-panel">
             <div class="card">
               <h3 class="card-title">📲 Studio Payment QR &amp; UPI (Customer &amp; Artist)</h3>
@@ -1146,7 +1145,6 @@
             </div>
           </div>
 
-          <!-- Part 2: Verify Payment (UTR Pending & UTR Approved Boxes) -->
           <div id="art-part-verify" class="art-part-panel" style="display:none;">
             <div class="card">
               <h3 class="card-title">🧾 Artist UTR Payment Verifications</h3>
@@ -1162,7 +1160,6 @@
             </div>
           </div>
 
-          <!-- Part 3: Bookings & Payouts (Search Artist card placed at top) -->
           <div id="art-part-payouts" class="art-part-panel" style="display:none;">
             <div id="payoutsSearchMount"></div>
 
@@ -1199,7 +1196,6 @@
                 <button type="button" id="releaseSelectedArtistPayoutBtn" class="btn-sm btn-green" style="display:none;">✅ Settle All Pending</button>
               </div>
 
-              <!-- Final Net Settlement Box -->
               <div id="admArtFinalActionBox" class="wallet-bal-box" style="display:none; margin-bottom:12px;">
                 <div id="admFinalStatusLabel" style="font-size:0.78rem; color:var(--text-muted);">Final Net Settlement</div>
                 <div id="admFinalNetValue" class="wallet-bal-num zero">₹0</div>
@@ -1207,7 +1203,6 @@
                 <button type="button" id="admFinalSettleBtn" class="btn-primary">💸 Settle Final Net</button>
               </div>
 
-              <!-- Admin -> Artist Payout Modal Panel -->
               <div class="qr-payment-panel" id="adminSendArtistPayoutPanel" style="display:none; margin-bottom:12px;">
                 <div style="font-size:0.92rem; font-weight:700; color:var(--gold-dark);" id="admPayoutPanelTitle">
                   Send Payout to Artist
@@ -1236,7 +1231,6 @@
                 </div>
               </div>
 
-              <!-- Live Pending / Verified Studio -> Artist Payout Tracker Box -->
               <div class="card" style="background:var(--surface-soft); border-color:var(--gold-dark); margin-bottom:12px; padding:12px;">
                 <h3 class="card-title" style="font-size:0.94rem; margin-bottom:8px;">
                   <span>📤 Studio Payouts Status (Pending / Verified)</span>
@@ -1326,7 +1320,6 @@
           </div>
         </div>
 
-        <!-- Tickets with 2 Boxes (Ticket Open / Ticket Reserved) -->
         <div id="more-panel-tickets" class="more-panel" style="display:none;">
           <div class="card">
             <h3 class="card-title">🎫 Customer Support Tickets</h3>
@@ -1514,7 +1507,7 @@
         </div>
       </section>
 
-      <!-- CUSTOMER TAB 1: HOME (VISIBLE TO GUESTS TOO) -->
+      <!-- CUSTOMER TAB 1: HOME -->
       <section id="view-cust-book" class="tab-view active">
         <div class="notif-enable-bar" id="notifEnableBar">
           <span>🔔 Get WhatsApp-style booking &amp; chat alerts</span>
@@ -1591,7 +1584,6 @@
           <div class="addons-grid" id="addonsGrid"></div>
         </div>
 
-        <!-- Customer Reviews -->
         <div class="card" id="publicReviewsCard">
           <h3 class="card-title">
             <span>⭐ Customer Reviews</span>
@@ -1605,7 +1597,6 @@
           </button>
         </div>
 
-        <!-- All Reviews Full Modal -->
         <div id="allReviewsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:999; align-items:center; justify-content:center; padding:16px;">
           <div class="card" style="width:100%; max-width:440px; max-height:82dvh; margin:0; display:flex; flex-direction:column;">
             <h3 class="card-title" style="flex-shrink:0;">
@@ -1743,7 +1734,7 @@
         </div>
       </section>
 
-      <!-- CUSTOMER TAB 3: MY BOOKINGS (2 Boxes: Booking Open / Booking Done) -->
+      <!-- CUSTOMER TAB 3: MY BOOKINGS -->
       <section id="view-cust-mybookings" class="tab-view">
         <div class="card">
           <h3 class="card-title">📋 My Bookings, Live Tracking &amp; Chat</h3>
@@ -1989,7 +1980,6 @@
 
     const $ = (id) => document.getElementById(id);
 
-    /* Move Search Artist card between Search tab and Payouts tab top */
     function placeSearchArtistCard(inPayouts) {
       const card = $("searchArtistCardTemplate");
       const searchPanel = $("art-part-search");
@@ -2002,7 +1992,6 @@
       }
     }
 
-    /* Short Unique ID Helpers (AD / AR / C0015) */
     function getRolePrefix(role) {
       if (role === "admin") return "AD";
       if (role === "artist") return "AR";
@@ -2252,7 +2241,6 @@
       deferredInstallPrompt = null;
     });
 
-    /* STUDIO QR & UPI SETTINGS */
     $("studioQrUploadInput")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
       showToast("⏳ Processing QR image...");
@@ -2366,7 +2354,6 @@
       $("occCancelEditBtn").click(); await saveOccasionsToCloud(); showToast(editId ? "✅ Occasion updated" : "✅ New occasion added");
     });
 
-    /* AUTH EVENTS (Email OR Short User ID C0015 / AR... / AD...) */
     $("tabLoginMode").addEventListener("click", () => { isSignupMode = false; $("tabLoginMode").classList.add("active"); $("tabSignupMode").classList.remove("active"); $("signupNameGroup").style.display = "none"; $("signupPhoneGroup").style.display = "none"; $("referralBannerInSignup").style.display = "none"; $("forgotPassWrap").style.display = "block"; $("authSubmitBtn").textContent = "✨ Sign In"; $("authError").textContent = ""; });
     $("tabSignupMode").addEventListener("click", () => { isSignupMode = true; $("tabSignupMode").classList.add("active"); $("tabLoginMode").classList.remove("active"); $("signupNameGroup").style.display = "block"; $("signupPhoneGroup").style.display = "block"; if (localStorage.getItem("surika_ref_uid")) $("referralBannerInSignup").style.display = "block"; $("forgotPassWrap").style.display = "none"; $("authSubmitBtn").textContent = "✨ Create Account & Continue"; $("authError").textContent = ""; });
 
@@ -2423,7 +2410,17 @@
       } finally { btn.disabled = false; }
     });
 
-    $("logoutBtn").addEventListener("click", async () => { if (confirm("Are you sure you want to logout?")) await signOut(auth); });
+    /* One-tap reliable logout (no blocking confirm on mobile WebViews) */
+    $("logoutBtn").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        localStorage.removeItem("surika_ref_uid");
+        showToast("👋 Logged out successfully");
+      } catch (err) {
+        console.error("Logout error:", err);
+        showToast("❌ Logout failed, please refresh");
+      }
+    });
 
     onAuthStateChanged(auth, async (user) => {
       clearSubscriptions();
@@ -2431,6 +2428,7 @@
         currentUser = null;
         currentUserProfile = {};
         bookings = [];
+        walletPayments = [];
         setupGuestInterface();
         return;
       }
@@ -2684,7 +2682,6 @@
       } catch (err) { showToast("❌ Failed to save payout details"); } finally { btn.disabled = false; }
     });
 
-    /* WALLET CALCULATION (No double-minus with unsettled approved UTRs) */
     function computeArtistWalletMetrics(artistUid, commPct) {
       const myCompleted = bookings.filter((b) => b.status === "completed" && (b.completedByUid === artistUid || b.assignedArtistUid === artistUid));
       const myUtrList = walletPayments.filter((w) => w.artistUid === artistUid && w.direction !== "studio_to_artist");
@@ -2712,19 +2709,20 @@
       const unsettledApprovedUtrAmt = unsettledApprovedUtrs.reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
 
       const verifiedStudioPayouts = myStudioPayouts
-        .filter((w) => w.status === "verified_by_artist" && !w.settledWithBooking && (Number(w.verifiedAt?.seconds || w.createdAt?.seconds || 0) >= lastSettledAtSec))
+        .filter((w) => w.status === "verified_by_artist" && !w.settledWithBooking && (Number(w.verifiedAt?.seconds || w.createdAt?.seconds || 0) > lastSettledAtSec))
         .reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
 
       const effectivePendingFromStudio = Math.max(0, rawPendingFromStudio - verifiedStudioPayouts);
+      const effectiveDueToStudio = Math.max(0, rawDueToStudio - unsettledApprovedUtrAmt);
 
       return {
         myCompleted, myUtrList, myStudioPayouts, totalEarned,
         pendingFromStudio: effectivePendingFromStudio,
-        dueToStudio: rawDueToStudio,
+        dueToStudio: effectiveDueToStudio,
         unsettledApprovedUtrs,
         unsettledApprovedUtrAmt,
         verifiedStudioPayouts,
-        netWalletBalance: effectivePendingFromStudio - rawDueToStudio
+        netWalletBalance: effectivePendingFromStudio - effectiveDueToStudio
       };
     }
 
@@ -2891,12 +2889,21 @@
           $("liveAlertBanner").style.display = "flex"; showToast(`🔔 New Booking Available: ${newArrived.serviceName}`);
         }
         renderAdminBookings(); renderArtistWalletAndEarnings();
-      }));
-      unsubscribers.push(onSnapshot(WALLET_PAYMENTS_COL, (snap) => {
-        const list = []; snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        walletPayments = list; renderArtistWalletAndEarnings();
-      }));
+      }, (err) => { console.error("Artist bookings stream error:", err); }));
+
+      unsubscribers.push(onSnapshot(
+        query(WALLET_PAYMENTS_COL, where("artistUid", "==", currentUser.uid)),
+        { includeMetadataChanges: true },
+        (snap) => {
+          updateSyncBadge(snap.metadata.fromCache);
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          walletPayments = list;
+          renderArtistWalletAndEarnings();
+        },
+        (err) => { console.error("Artist wallet stream error:", err); }
+      ));
     }
 
     $("artistChangePassForm")?.addEventListener("submit", async (e) => {
@@ -2910,7 +2917,6 @@
       } catch (err) { showToast("❌ Current password is incorrect"); } finally { btn.disabled = false; }
     });
 
-    /* ADMIN UTR VERIFICATION (2 Boxes: UTR Pending / UTR Approved) */
     function renderAdminUtrVerifications() {
       updateArtistVerifyBadge();
       const box = $("adminUtrVerificationsList"); if (!box) return;
@@ -3106,7 +3112,6 @@
       if ($("admArtNetSummary")) $("admArtNetSummary").textContent = `Total Earnings: ${formatINR(totalArtistEarnings)} • Settled: ${settledCount}/${compArt.length}`;
       if (releaseAllBtn) releaseAllBtn.style.display = "none";
 
-      /* Final Net Settlement Box (ONLY for selected artist; clean UTR match retry + safe batch) */
       const finalBox = $("admArtFinalActionBox");
       const finalLbl = $("admFinalStatusLabel");
       const finalVal = $("admFinalNetValue");
@@ -3118,7 +3123,6 @@
         const wM = computeArtistWalletMetrics(selArtist.uid, getEffectiveArtistCommPct(selArtist));
         const adminNet = -wM.netWalletBalance;
         const hasPendingStudioPayout = wM.myStudioPayouts.some((p) => p.status === "pending_artist_verify");
-        const unsettledApprovedUtrs = wM.unsettledApprovedUtrs || [];
         const unsettledApprovedUtrAmt = Number(wM.unsettledApprovedUtrAmt) || 0;
         const pendingUtrsForArtist = walletPayments.filter(
           (w) => w.artistUid === selArtist.uid && w.direction !== "studio_to_artist" && w.status === "pending"
@@ -3337,7 +3341,6 @@
       showToast("⚠️ Bulk settle disabled for safety.");
     });
 
-    /* REVIEWS */
     function renderPublicReviews() {
       const box = $("publicReviewsList"), badge = $("avgRatingBadge"), seeAllBtn = $("seeAllReviewsBtn"), modalList = $("allReviewsModalList");
       if (!box) return;
@@ -3381,7 +3384,6 @@
       } catch (e) { showToast("❌ Could not submit review"); }
     });
 
-    /* ADMIN FUNCTIONS */
     function initAdminDefaults() { if (!$("monthPicker").value) $("monthPicker").value = getCurrentMonthStr(); if (!$("entryDate").value) $("entryDate").value = getTodayStr(); populateCategoryDropdown(); renderCategoriesTab(); renderOccasionControls(); }
     $("btnDaily7").addEventListener("click", () => { dailyWindowDays = 7; $("btnDaily7").className = "btn-sm btn-gold"; $("btnDaily30").className = "btn-sm"; $("btnDaily30").style.background = "var(--surface-soft)"; $("btnDaily30").style.color = "#FFFFFF"; renderDailyBreakdown(); });
     $("btnDaily30").addEventListener("click", () => { dailyWindowDays = 30; $("btnDaily30").className = "btn-sm btn-gold"; $("btnDaily7").className = "btn-sm"; $("btnDaily7").style.background = "var(--surface-soft)"; $("btnDaily7").style.color = "#FFFFFF"; renderDailyBreakdown(); });
@@ -3763,7 +3765,6 @@
       }));
     }
 
-    /* CUSTOMER FUNCTIONS */
     function initCustomerDefaults(userData) {
       const today = getTodayStr(); $("bkDate").value = today; $("bkDate").min = today;
       if (userData?.name) $("bkCustName").value = userData.name;
@@ -3989,7 +3990,6 @@
       box.innerHTML = tickets.map((t) => `<div class="booking-card"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><strong style="font-size:0.94rem;">📌 ${escapeHTML(t.subject)}</strong><span class="status-badge ${t.status === "resolved" ? "st-confirmed" : "st-pending"}">${t.status === "resolved" ? "✅ Resolved" : "⏳ Open"}</span></div><div style="font-size:0.84rem; color:var(--text-muted); margin-top:6px;">${escapeHTML(t.message)}</div>${t.adminReply ? `<div style="margin-top:8px; padding:9px 11px; border-radius:11px; background:var(--income-bg); color:var(--income); font-size:0.84rem; font-weight:600;">💬 Admin Reply: ${escapeHTML(t.adminReply)}</div>` : ""}</div>`).join("");
     }
 
-    /* ACCOUNTING & PDF EXPORTS */
     function setEntryType(type) { currentEntryType = type; $("btnTypeIncome").className = type === "income" ? "type-btn active-income" : "type-btn"; $("btnTypeExpense").className = type === "expense" ? "type-btn active-expense" : "type-btn"; populateCategoryDropdown(); }
     $("btnTypeIncome").addEventListener("click", () => setEntryType("income"));
     $("btnTypeExpense").addEventListener("click", () => setEntryType("expense"));
@@ -4110,7 +4110,6 @@
       docPdf.save(`Surikas_Studio_Statement_${rangeLabel.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`); showToast("📄 Studio PDF downloaded!");
     };
 
-    /* ARTIST PDF DOWNLOAD WITH DATE FILTER */
     window.toggleArtistPdfInputs = function () {
       const type = document.getElementById("artistPdfFilterType")?.value || "duration";
       if (document.getElementById("artistPdfDurationBox")) document.getElementById("artistPdfDurationBox").style.display = type === "duration" ? "flex" : "none";
