@@ -48,11 +48,6 @@
   }
   </script>
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
   <style>
     :root {
       --bg: #0B0B0F;
@@ -91,12 +86,12 @@
 
     html, body {
       margin: 0; padding: 0;
-      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg); color: var(--text);
       min-height: 100dvh; overflow-x: hidden;
     }
 
-    h1, h2, h3, .brand-font { font-family: 'Playfair Display', Georgia, serif; }
+    h1, h2, h3, .brand-font { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 
     #splashScreen {
       position: fixed; inset: 0; z-index: 9999;
@@ -282,6 +277,22 @@
       padding: 1px 5px;
       border-radius: 999px;
       display: none;
+    }
+
+    .payout-box-trigger {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--gold-dark);
+      border-radius: 16px;
+      padding: 14px;
+      color: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
     }
 
     .daily-list { max-height: 270px; overflow-y: auto; border: 1px solid var(--border); border-radius: 13px; }
@@ -482,7 +493,7 @@
     .err-msg { color: #FF75A0; font-size: 0.85rem; margin-top: 10px; font-weight: 600; }
 
     .cust-greeting-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .cust-hello { font-family: 'Playfair Display', Georgia, serif; font-size: 1.28rem; font-weight: 700; color: var(--gold-dark); line-height: 1.15; }
+    .cust-hello { font-size: 1.28rem; font-weight: 700; color: var(--gold-dark); line-height: 1.15; }
     .notif-enable-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; background: rgba(233, 30, 99, 0.14); border: 1px solid rgba(233, 30, 99, 0.45); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.76rem; color: #FFFFFF; }
     .notif-enable-btn { background: var(--pink-grad); color: #FFFFFF; border: none; border-radius: 999px; padding: 5px 12px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .next-session-strip { display: none; align-items: center; justify-content: space-between; gap: 8px; background: linear-gradient(90deg, #1E141C 0%, #2C1826 100%); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; font-size: 0.75rem; color: #FFFFFF; }
@@ -490,7 +501,7 @@
     .sig-hero-card { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: linear-gradient(110deg, #120C14 40%, rgba(18,12,20,0.35) 100%), var(--hero-bg-img, url('https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80')) right center / cover no-repeat; margin-bottom: 14px; box-shadow: var(--shadow); }
     .sig-hero-inner { padding: 18px 16px 14px; max-width: 72%; }
     .sig-hero-kicker { font-size: 0.65rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold-light); }
-    .sig-hero-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.32rem; color: var(--gold-dark); margin: 4px 0 6px; line-height: 1.2; }
+    .sig-hero-title { font-size: 1.32rem; color: var(--gold-dark); margin: 4px 0 6px; line-height: 1.2; }
     .sig-hero-desc { font-size: 0.74rem; color: #E8E8E8; line-height: 1.4; margin: 0 0 8px; }
     .sig-hero-trust { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: rgba(11, 11, 15, 0.84); backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding: 8px 12px; font-size: 0.68rem; color: #E8E8E8; white-space: nowrap; overflow-x: auto; }
     .excl-slider { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
@@ -1192,16 +1203,38 @@
                 </div>
               </div>
 
-              <!-- Live Pending / Verified Studio -> Artist Payout Tracker Box -->
-              <div class="card" style="background:var(--surface-soft); border-color:var(--gold-dark); margin-bottom:12px; padding:12px;">
-                <h3 class="card-title" style="font-size:0.94rem; margin-bottom:8px;">
-                  <span>📤 Studio Payouts Status (Pending / Verified)</span>
-                </h3>
-                <div id="adminStudioPayoutTrackerList"></div>
+              <!-- Compact Clickable Box: Studio Payouts Status (Pending / Verified) -> Opens Full Popup -->
+              <div style="margin-bottom:12px;">
+                <button type="button" class="payout-box-trigger" id="openStudioPayoutStatusModalBtn">
+                  <div>
+                    <div style="font-size:0.92rem; font-weight:700; color:var(--gold-dark);">📤 Studio Payouts Status</div>
+                    <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;" id="studioPayoutBoxSummary">
+                      Pending: 0 • Verified: 0 • Tap to open full status
+                    </div>
+                  </div>
+                  <span class="btn-sm btn-gold">Open →</span>
+                </button>
               </div>
 
               <div id="adminArtistPayoutsList"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- Full Screen / Popup Modal for Studio Payouts Status (Pending / Verified) -->
+        <div id="adminStudioPayoutStatusModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.86); z-index:1000; align-items:center; justify-content:center; padding:14px;">
+          <div class="card" style="width:100%; max-width:540px; max-height:88dvh; margin:0; display:flex; flex-direction:column;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-shrink:0;">
+              <button type="button" class="btn-sm btn-purple" id="backStudioPayoutStatusModalBtn">← Back</button>
+              <strong style="font-size:0.98rem; color:var(--gold-dark);">📤 Studio Payouts Status</strong>
+              <button type="button" class="btn-sm btn-red" id="closeStudioPayoutStatusModalBtn">✕</button>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:10px; flex-shrink:0;">
+              <button type="button" class="btn-sm btn-gold" id="admPayoutFilterPending">⏳ Pending</button>
+              <button type="button" class="btn-sm" id="admPayoutFilterVerified" style="background:var(--surface-soft); color:#FFFFFF;">✅ Verified</button>
+              <button type="button" class="btn-sm" id="admPayoutFilterAll" style="background:var(--surface-soft); color:#FFFFFF;">All</button>
+            </div>
+            <div id="adminStudioPayoutTrackerList" style="overflow-y:auto; padding-right:2px;"></div>
           </div>
         </div>
 
@@ -1542,7 +1575,7 @@
         <div class="card" id="publicReviewsCard">
           <h3 class="card-title">
             <span>⭐ Customer Reviews</span>
-            <span style="font-size:0.8rem; color:#FFFFFF; font-family:Poppins,sans-serif;" id="avgRatingBadge">⭐ 5.0 (0 Reviews)</span>
+            <span style="font-size:0.8rem; color:#FFFFFF; font-family:inherit;" id="avgRatingBadge">⭐ 5.0 (0 Reviews)</span>
           </h3>
           <div id="publicReviewsList">
             <div class="empty-state" style="padding:12px;">No reviews yet. Be the first to rate after your appointment!</div>
@@ -1914,10 +1947,11 @@
     let selectedOccasionFilter = "All", selectedLookCategory = "All";
     let selectedVenueType = "studio", selectedCustPayMode = "pay_to_artist_or_studio";
     let adminBookingSegment = "all", adminArtistPart = "search", showAllArtistsInMore = false;
-    let artistStudioVerifyFilter = "pending";
+    let artistStudioVerifyFilter = "pending", adminStudioPayoutModalFilter = "pending";
     let dailyWindowDays = 7, currentEntryType = "income";
     let isSignupMode = false, activeTab = "cust-book", unsubscribers = [];
     let knownBookingIds = new Set(), initialBookingsLoaded = false;
+    let knownStudioPayoutIds = new Set(), initialStudioPayoutsLoaded = false;
     let deferredInstallPrompt = null;
     let currentServiceImageBase64 = "", currentOccImageBase64 = "", currentStudioQrBase64 = "", currentArtistQrBase64 = "";
     let selectedReviewStars = 5;
@@ -2381,11 +2415,19 @@
       recalculateBookingSummary();
     }
 
-    function clearSubscriptions() { unsubscribers.forEach((fn) => fn && fn()); unsubscribers = []; initialBookingsLoaded = false; knownBookingIds.clear(); }
+    function clearSubscriptions() {
+      unsubscribers.forEach((fn) => fn && fn());
+      unsubscribers = [];
+      initialBookingsLoaded = false;
+      knownBookingIds.clear();
+      initialStudioPayoutsLoaded = false;
+      knownStudioPayoutIds.clear();
+    }
 
     function setupInterfaceForRole(role, userData) {
       const kept = unsubscribers.slice(0, 1); unsubscribers.slice(1).forEach((fn) => fn && fn()); unsubscribers = kept;
       initialBookingsLoaded = false; knownBookingIds.clear();
+      initialStudioPayoutsLoaded = false; knownStudioPayoutIds.clear();
       const nav = $("bottomNav"); nav.style.display = "grid";
 
       if (role === "admin") {
@@ -2399,7 +2441,7 @@
         $("roleBadge").textContent = `💄 Artist ${artistName}`;
         $("bellBtn").style.display = "inline-block"; $("adminBookingSegmentTabs").style.display = "none";
         nav.className = "bottom-nav artist-grid";
-        nav.innerHTML = `<button type="button" class="nav-btn active" data-tab="admin-bookings"><span class="ico">📅</span><span>Bookings</span><span class="nav-dot" id="navBookingDot">0</span></button><button type="button" class="nav-btn" data-tab="artist-earnings"><span class="ico">👛</span><span>Wallet</span></button><button type="button" class="nav-btn" data-tab="artist-profile"><span class="ico">👤</span><span>Profile</span></button>`;
+        nav.innerHTML = `<button type="button" class="nav-btn active" data-tab="admin-bookings"><span class="ico">📅</span><span>Bookings</span><span class="nav-dot" id="navBookingDot">0</span></button><button type="button" class="nav-btn" data-tab="artist-earnings"><span class="ico">👛</span><span>Wallet</span><span class="nav-dot" id="navWalletDot">0</span></button><button type="button" class="nav-btn" data-tab="artist-profile"><span class="ico">👤</span><span>Profile</span></button>`;
         bindNavEvents(); switchTab("admin-bookings"); updateArtistProfileUI(userData); startArtistStreams();
       } else {
         $("roleBadge").textContent = "✨ Customer"; $("bellBtn").style.display = "none"; $("liveAlertBanner").style.display = "none";
@@ -2428,12 +2470,28 @@
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.toggle("active", v.id === `view-${tabName}`));
       if (tabName === "admin-bookings" || tabName === "cust-mybookings") $("liveAlertBanner").style.display = "none";
-      if (tabName === "artist-earnings") renderArtistWalletAndEarnings();
+      if (tabName === "artist-earnings") {
+        $("liveAlertBanner").style.display = "none";
+        renderArtistWalletAndEarnings();
+      }
       updateStickyBarVisibility();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    $("bellBtn").addEventListener("click", () => switchTab("admin-bookings"));
-    $("liveAlertBanner").addEventListener("click", () => switchTab((currentRole === "admin" || currentRole === "artist") ? "admin-bookings" : "cust-mybookings"));
+    $("bellBtn").addEventListener("click", () => {
+      if (currentRole === "artist") {
+        const hasUnreadPayout = walletPayments.some((w) => w.artistUid === currentUser?.uid && w.direction === "studio_to_artist" && w.status === "pending_artist_verify" && w.unreadForArtist);
+        switchTab(hasUnreadPayout ? "artist-earnings" : "admin-bookings");
+      } else {
+        switchTab("admin-bookings");
+      }
+    });
+    $("liveAlertBanner").addEventListener("click", () => {
+      if (currentRole === "artist" && ($("liveAlertBanner").dataset.targetTab === "artist-earnings")) {
+        switchTab("artist-earnings");
+      } else {
+        switchTab((currentRole === "admin" || currentRole === "artist") ? "admin-bookings" : "cust-mybookings");
+      }
+    });
 
     function switchAdminArtistsPart(partName) {
       adminArtistPart = partName;
@@ -2654,13 +2712,18 @@
           $("artPendingStudioVerifyBadge").textContent = `${pendingStudioList.length} Pending`;
           $("artPendingStudioVerifyBadge").className = `status-badge ${pendingStudioList.length > 0 ? "st-pending" : "st-confirmed"}`;
         }
+        const wDot = $("navWalletDot");
+        if (wDot) {
+          if (pendingStudioList.length > 0) { wDot.style.display = "inline-block"; wDot.textContent = String(pendingStudioList.length); }
+          else wDot.style.display = "none";
+        }
         const rowsToShow = artistStudioVerifyFilter === "pending" ? pendingStudioList : myStudioPayouts;
         incomingBox.innerHTML = !rowsToShow.length ? `<div class="empty-state" style="padding:12px;">${artistStudioVerifyFilter === "pending" ? "No pending Studio payouts to verify." : "No payouts sent by Studio yet."}</div>` :
           rowsToShow.map((p) => {
             const isPendingVerify = p.status === "pending_artist_verify";
             const badge = p.status === "verified_by_artist" ? `<span class="status-badge st-confirmed">✅ Verified</span>` : `<span class="status-badge st-pending">⏳ Pending Verify</span>`;
             const companyUpi = p.studioUpiId || studioConfig.studioUpiId || "Not set";
-            return `<div class="booking-card" style="margin-bottom:8px; padding:12px;"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div><strong style="font-size:0.95rem; color:var(--gold-dark);">💸 ${formatINR(p.amount)}</strong><div style="font-size:0.76rem; color:var(--gold-light); margin-top:2px;">Company UPI: <strong>${escapeHTML(companyUpi)}</strong></div>${p.refNote ? `<div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">UTR / Ref: ${escapeHTML(p.refNote)}</div>` : ""}</div>${badge}</div>${isPendingVerify ? `<div style="margin-top:10px; display:flex; justify-content:flex-end;"><button type="button" class="btn-sm btn-green" data-verify-studio-payout="${escapeHTML(p.id)}">✅ Verify Received</button></div>` : ""}</div>`;
+            return `<div class="booking-card ${isPendingVerify && p.unreadForArtist ? "unread" : ""}" style="margin-bottom:8px; padding:12px;"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div><strong style="font-size:0.95rem; color:var(--gold-dark);">💸 ${formatINR(p.amount)}</strong><div style="font-size:0.76rem; color:var(--gold-light); margin-top:2px;">Company UPI: <strong>${escapeHTML(companyUpi)}</strong></div>${p.refNote ? `<div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">UTR / Ref: ${escapeHTML(p.refNote)}</div>` : ""}</div>${badge}</div>${isPendingVerify ? `<div style="margin-top:10px; display:flex; justify-content:flex-end;"><button type="button" class="btn-sm btn-green" data-verify-studio-payout="${escapeHTML(p.id)}">✅ Verify Received</button></div>` : ""}</div>`;
           }).join("");
         incomingBox.querySelectorAll("button[data-verify-studio-payout]").forEach((btn) => btn.addEventListener("click", async () => {
           const pId = btn.dataset.verifyStudioPayout;
@@ -2669,7 +2732,7 @@
           btn.disabled = true;
           try {
             const batch = writeBatch(db);
-            batch.update(doc(WALLET_PAYMENTS_COL, pId), { status: "verified_by_artist", verifiedAt: serverTimestamp() });
+            batch.update(doc(WALLET_PAYMENTS_COL, pId), { status: "verified_by_artist", unreadForArtist: false, verifiedAt: serverTimestamp() });
             bookings
               .filter((b) => b.status === "completed" && (b.completedByUid === currentUser.uid || b.assignedArtistUid === currentUser.uid) && b.artistPayoutStatus !== "paid")
               .forEach((b) => batch.update(doc(BOOKINGS_COL, b.id), { artistPayoutStatus: "paid", artistPaidAt: serverTimestamp() }));
@@ -2685,6 +2748,11 @@
             btn.disabled = false;
           }
         }));
+        if (activeTab === "artist-earnings") {
+          pendingStudioList.filter((p) => p.unreadForArtist === true).forEach((p) => {
+            updateDoc(doc(WALLET_PAYMENTS_COL, p.id), { unreadForArtist: false }).catch(() => {});
+          });
+        }
       }
 
       if (utrBox) {
@@ -2734,14 +2802,37 @@
         if (newArrived) {
           triggerNativeNotification("New Booking Request — Surika's Glam Up", `${newArrived.serviceName} (${formatINR(newArrived.price)}) • Tap to accept!`, "admin-bookings");
           $("liveAlertText").textContent = `🔔 New Open Booking: ${newArrived.serviceName} (${formatINR(newArrived.price)})`;
+          $("liveAlertBanner").dataset.targetTab = "admin-bookings";
           $("liveAlertBanner").style.display = "flex"; showToast(`🔔 New Booking Available: ${newArrived.serviceName}`);
         }
         renderAdminBookings(); renderArtistWalletAndEarnings();
       }));
       unsubscribers.push(onSnapshot(WALLET_PAYMENTS_COL, (snap) => {
-        const list = []; snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        const list = []; let newStudioPayout = null;
+        snap.forEach((d) => {
+          const item = { id: d.id, ...d.data() }; list.push(item);
+          if (item.artistUid === currentUser.uid && item.direction === "studio_to_artist" && item.status === "pending_artist_verify") {
+            if (initialStudioPayoutsLoaded && !knownStudioPayoutIds.has(d.id)) newStudioPayout = item;
+            knownStudioPayoutIds.add(d.id);
+          }
+        });
+        initialStudioPayoutsLoaded = true;
         list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        walletPayments = list; renderArtistWalletAndEarnings();
+        walletPayments = list;
+        const pendingStudioCnt = list.filter((w) => w.artistUid === currentUser.uid && w.direction === "studio_to_artist" && w.status === "pending_artist_verify").length;
+        const wDot = $("navWalletDot");
+        if (wDot) {
+          if (pendingStudioCnt > 0) { wDot.style.display = "inline-block"; wDot.textContent = String(pendingStudioCnt); }
+          else wDot.style.display = "none";
+        }
+        if (newStudioPayout) {
+          triggerNativeNotification("Studio Payout UTR Verify — Surika's Glam Up", `Studio sent ${formatINR(newStudioPayout.amount)}${newStudioPayout.refNote ? " (UTR: " + newStudioPayout.refNote + ")" : ""}. Tap Wallet to verify!`, "artist-earnings");
+          $("liveAlertText").textContent = `💸 Studio Payout ${formatINR(newStudioPayout.amount)} sent for UTR verification! Tap to open Wallet`;
+          $("liveAlertBanner").dataset.targetTab = "artist-earnings";
+          $("liveAlertBanner").style.display = "flex";
+          showToast(`💸 Studio Payout ${formatINR(newStudioPayout.amount)} sent for verification!`);
+        }
+        renderArtistWalletAndEarnings();
       }));
     }
 
@@ -2857,13 +2948,14 @@
           amount: amt,
           refNote,
           status: "pending_artist_verify",
+          unreadForArtist: true,
           settledWithBooking: false,
           createdAt: serverTimestamp()
         });
         if ($("admPayoutRefInput")) $("admPayoutRefInput").value = "";
         if ($("adminSendArtistPayoutPanel")) $("adminSendArtistPayoutPanel").style.display = "none";
         activePayoutArtistObj = null;
-        showToast("📤 Payout marked sent! Pending Artist Verify box updated.");
+        showToast("📤 Payout marked sent! Artist notified in Studio Payment Verification (UTR).");
       } catch (err) {
         console.error("Send payout failed:", err);
         alert(`Payout mark fail hua: ${err.message || err}`);
@@ -2872,14 +2964,56 @@
       }
     });
 
+    function setAdminPayoutModalFilter(mode) {
+      adminStudioPayoutModalFilter = mode;
+      const setBtn = (id, active) => {
+        const el = $(id);
+        if (!el) return;
+        el.className = active ? "btn-sm btn-gold" : "btn-sm";
+        el.style.background = active ? "" : "var(--surface-soft)";
+        el.style.color = "#FFFFFF";
+      };
+      setBtn("admPayoutFilterPending", mode === "pending");
+      setBtn("admPayoutFilterVerified", mode === "verified");
+      setBtn("admPayoutFilterAll", mode === "all");
+      const selUid = $("adminArtistFilterSelect")?.value || "all";
+      renderAdminStudioPayoutTracker(selUid);
+    }
+
+    $("openStudioPayoutStatusModalBtn")?.addEventListener("click", () => {
+      const selUid = $("adminArtistFilterSelect")?.value || "all";
+      renderAdminStudioPayoutTracker(selUid);
+      if ($("adminStudioPayoutStatusModal")) $("adminStudioPayoutStatusModal").style.display = "flex";
+    });
+    $("closeStudioPayoutStatusModalBtn")?.addEventListener("click", () => {
+      if ($("adminStudioPayoutStatusModal")) $("adminStudioPayoutStatusModal").style.display = "none";
+    });
+    $("backStudioPayoutStatusModalBtn")?.addEventListener("click", () => {
+      if ($("adminStudioPayoutStatusModal")) $("adminStudioPayoutStatusModal").style.display = "none";
+    });
+    $("admPayoutFilterPending")?.addEventListener("click", () => setAdminPayoutModalFilter("pending"));
+    $("admPayoutFilterVerified")?.addEventListener("click", () => setAdminPayoutModalFilter("verified"));
+    $("admPayoutFilterAll")?.addEventListener("click", () => setAdminPayoutModalFilter("all"));
+
     function renderAdminStudioPayoutTracker(selUid) {
-      const trackerBox = $("adminStudioPayoutTrackerList");
-      if (!trackerBox) return;
-      const list = walletPayments.filter(
+      const allForArtist = walletPayments.filter(
         (w) => w.direction === "studio_to_artist" && (selUid === "all" || w.artistUid === selUid)
       );
+      const pendingCount = allForArtist.filter((p) => p.status === "pending_artist_verify").length;
+      const verifiedCount = allForArtist.filter((p) => p.status === "verified_by_artist").length;
+      if ($("studioPayoutBoxSummary")) {
+        $("studioPayoutBoxSummary").textContent = `Pending: ${pendingCount} • Verified: ${verifiedCount} • Tap to open full status`;
+      }
+
+      const trackerBox = $("adminStudioPayoutTrackerList");
+      if (!trackerBox) return;
+      const list = allForArtist.filter((p) => {
+        if (adminStudioPayoutModalFilter === "pending") return p.status === "pending_artist_verify";
+        if (adminStudioPayoutModalFilter === "verified") return p.status === "verified_by_artist";
+        return true;
+      });
       if (!list.length) {
-        trackerBox.innerHTML = `<div class="empty-state" style="padding:10px;">No Studio → Artist payouts sent yet.</div>`;
+        trackerBox.innerHTML = `<div class="empty-state" style="padding:14px;">No Studio → Artist payouts in this filter.</div>`;
         return;
       }
       trackerBox.innerHTML = list.map((p) => {
@@ -2888,10 +3022,10 @@
           ? `<span class="status-badge st-confirmed">✅ Verified by Artist</span>`
           : `<span class="status-badge st-pending">⏳ Pending Artist Verify</span>`;
         const upi = p.studioUpiId || studioConfig.studioUpiId || "Not set";
-        return `<div class="booking-card" style="margin-bottom:8px; padding:10px; border-left:4px solid ${isVerified ? "var(--income)" : "var(--warn)"};">
+        return `<div class="booking-card" style="margin-bottom:8px; padding:12px; border-left:4px solid ${isVerified ? "var(--income)" : "var(--warn)"};">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div>
-              <strong style="font-size:0.88rem; color:var(--gold-dark);">💄 ${escapeHTML(p.artistName || "Artist")} — ${formatINR(p.amount)}</strong>
+              <strong style="font-size:0.92rem; color:var(--gold-dark);">💄 ${escapeHTML(p.artistName || "Artist")} — ${formatINR(p.amount)}</strong>
               <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">UPI: ${escapeHTML(upi)}${p.refNote ? ` • UTR/Ref: ${escapeHTML(p.refNote)}` : ""}</div>
             </div>
             ${badge}
@@ -2932,7 +3066,6 @@
       if ($("admArtNetSummary")) $("admArtNetSummary").textContent = `Total Earnings: ${formatINR(totalArtistEarnings)} • Settled: ${settledCount}/${compArt.length}`;
       if (releaseAllBtn) releaseAllBtn.style.display = "none";
 
-      /* Final Net Settlement Box (ONLY for selected artist; clean UTR match retry + safe batch) */
       const finalBox = $("admArtFinalActionBox");
       const finalLbl = $("admFinalStatusLabel");
       const finalVal = $("admFinalNetValue");
@@ -3251,6 +3384,7 @@
         if (newArrived) {
           triggerNativeNotification("New Booking — Surika's Glam Up", `${newArrived.customerName} (${newArrived.serviceName} - ${formatINR(newArrived.price)})`, "admin-bookings");
           $("liveAlertText").textContent = `🔔 New Booking: ${newArrived.customerName} (${newArrived.serviceName} - ${formatINR(newArrived.price)})`;
+          $("liveAlertBanner").dataset.targetTab = "admin-bookings";
           $("liveAlertBanner").style.display = "flex"; showToast(`🔔 New Booking: ${newArrived.customerName}`);
         }
         renderDashboard(); renderAdminBookings(); renderAdminArtistPayoutsDashboard(); renderMoreArtistSearchList();
