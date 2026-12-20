@@ -591,14 +591,12 @@
       </div>
     </header>
 
-    <!-- Live Alert Banner -->
     <div id="liveAlertBanner">
       <span id="liveAlertText">🔔 New update received! Tap here to view</span>
       <span>View →</span>
     </div>
 
     <main class="container">
-
       <!-- ADMIN TAB 1: DASHBOARD -->
       <section id="view-dashboard" class="tab-view">
         <div class="card" style="padding: 12px 15px;">
@@ -733,7 +731,7 @@
         </div>
       </section>
 
-      <!-- ADMIN TAB 3: LEDGER & CATEGORIZED PDF DOWNLOAD -->
+      <!-- ADMIN TAB 3: LEDGER -->
       <section id="view-list" class="tab-view">
         <div class="card">
           <div class="field-group" style="margin-bottom:10px;">
@@ -815,7 +813,6 @@
             <button type="button" class="bk-seg-btn" data-bk-seg="artist">💄 Artist Bookings</button>
           </div>
 
-          <!-- 3 Boxes: New Booking | Booking Confirm | Booking Done -->
           <div class="bk-segment-tabs" id="adminBookingStageTabs">
             <button type="button" class="bk-seg-btn active" data-bk-stage="new">
               🆕 New Booking (<span id="bkStageNewCount">0</span>)
@@ -831,7 +828,6 @@
           <div id="adminBookingsList"></div>
         </div>
 
-        <!-- Modify Booking Modal -->
         <div id="modifyBookingModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; align-items:center; justify-content:center; padding:16px;">
           <div class="card" style="width:100%; max-width:400px; margin:0;">
             <h3 class="card-title">✏️ Modify & Confirm Booking</h3>
@@ -860,7 +856,7 @@
         </div>
       </section>
 
-      <!-- ARTIST TAB 2: WALLET (+ / -), PDF FILTER, QR PAY + UTR + COLLAPSIBLE STUDIO PAYOUT VERIFY -->
+      <!-- ARTIST TAB 2: WALLET -->
       <section id="view-artist-earnings" class="tab-view">
         <div class="cust-hero-banner" style="margin-bottom:12px;">
           <span class="cust-hero-badge">👛 Artist Live Wallet</span>
@@ -889,7 +885,6 @@
             </div>
           </div>
 
-          <!-- Artist PDF Date Filter -->
           <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px;">
             <div style="color: var(--gold-dark); font-weight: 700; font-size: 0.85rem; margin-bottom: 8px;">
               📄 Download My Earnings PDF
@@ -930,7 +925,6 @@
             </button>
           </div>
 
-          <!-- QR & UTR Payment Panel -->
           <div class="qr-payment-panel" id="artistQrPayPanel" style="display:none;">
             <div style="font-size:0.9rem; font-weight:700; color:var(--gold-dark);">
               Scan Surika's Glam Up QR &amp; Pay <span id="qrPayTargetAmt">₹0</span>
@@ -970,7 +964,6 @@
           </div>
         </div>
 
-        <!-- Collapsible Dedicated Artist Option: Studio Payment Verification (UTR) -->
         <div class="card" id="artistStudioVerifySection" style="padding:12px;">
           <button type="button" class="collapse-card-header" id="toggleStudioVerifyBoxBtn">
             <span>✅ Studio Payment Verification (UTR)</span>
@@ -988,7 +981,6 @@
           </div>
         </div>
 
-        <!-- My UTR Payment Requests with 2 Boxes (UTR Pending / UTR Approved) -->
         <div class="card">
           <h3 class="card-title">🧾 My UTR Payment Requests</h3>
           <div class="sub-box-tabs">
@@ -1030,7 +1022,6 @@
           </div>
         </div>
 
-        <!-- Artist Bank / UPI / QR Payout Details -->
         <div class="card">
           <h3 class="card-title">🏦 My Bank, UPI &amp; QR Payout Details</h3>
           <p style="font-size:0.78rem; color:var(--text-muted); margin-top:-6px;">
@@ -1107,7 +1098,6 @@
             <button type="button" class="art-sub-btn" data-art-part="payouts">💄 Bookings &amp; Payouts</button>
           </div>
 
-          <!-- Part 1: Search Artist + Studio QR/UPI -->
           <div id="art-part-search" class="art-part-panel">
             <div class="card">
               <h3 class="card-title">📲 Studio Payment QR &amp; UPI (Customer &amp; Artist)</h3>
@@ -1141,7 +1131,6 @@
             </div>
           </div>
 
-          <!-- Part 2: Verify Payment (UTR Pending & UTR Approved Boxes) -->
           <div id="art-part-verify" class="art-part-panel" style="display:none;">
             <div class="card">
               <h3 class="card-title">🧾 Artist UTR Payment Verifications</h3>
@@ -1157,7 +1146,6 @@
             </div>
           </div>
 
-          <!-- Part 3: Bookings & Payouts (Search Artist card placed at top) -->
           <div id="art-part-payouts" class="art-part-panel" style="display:none;">
             <div id="payoutsSearchMount"></div>
 
@@ -1194,7 +1182,6 @@
                 <button type="button" id="releaseSelectedArtistPayoutBtn" class="btn-sm btn-green" style="display:none;">✅ Settle All Pending</button>
               </div>
 
-              <!-- Final Net Settlement Box -->
               <div id="admArtFinalActionBox" class="wallet-bal-box" style="display:none; margin-bottom:12px;">
                 <div id="admFinalStatusLabel" style="font-size:0.78rem; color:var(--text-muted);">Final Net Settlement</div>
                 <div id="admFinalNetValue" class="wallet-bal-num zero">₹0</div>
@@ -1202,7 +1189,6 @@
                 <button type="button" id="admFinalSettleBtn" class="btn-primary">💸 Settle Final Net</button>
               </div>
 
-              <!-- Admin -> Artist Payout Modal Panel -->
               <div class="qr-payment-panel" id="adminSendArtistPayoutPanel" style="display:none; margin-bottom:12px;">
                 <div style="font-size:0.92rem; font-weight:700; color:var(--gold-dark);" id="admPayoutPanelTitle">
                   Send Payout to Artist
@@ -1231,7 +1217,6 @@
                 </div>
               </div>
 
-              <!-- Live Pending / Verified Studio -> Artist Payout Tracker Box -->
               <div class="card" style="background:var(--surface-soft); border-color:var(--gold-dark); margin-bottom:12px; padding:12px;">
                 <h3 class="card-title" style="font-size:0.94rem; margin-bottom:8px;">
                   <span>📤 Studio Payouts Status (Pending / Verified)</span>
@@ -1321,7 +1306,6 @@
           </div>
         </div>
 
-        <!-- Tickets with 2 Boxes (Ticket Open / Ticket Reserved) -->
         <div id="more-panel-tickets" class="more-panel" style="display:none;">
           <div class="card">
             <h3 class="card-title">🎫 Customer Support Tickets</h3>
@@ -1509,7 +1493,7 @@
         </div>
       </section>
 
-      <!-- CUSTOMER TAB 1: HOME (VISIBLE TO GUESTS TOO) -->
+      <!-- CUSTOMER TAB 1: HOME -->
       <section id="view-cust-book" class="tab-view active">
         <div class="notif-enable-bar" id="notifEnableBar">
           <span>🔔 Get WhatsApp-style booking &amp; chat alerts</span>
@@ -1586,7 +1570,6 @@
           <div class="addons-grid" id="addonsGrid"></div>
         </div>
 
-        <!-- Customer Reviews -->
         <div class="card" id="publicReviewsCard">
           <h3 class="card-title">
             <span>⭐ Customer Reviews</span>
@@ -1600,7 +1583,6 @@
           </button>
         </div>
 
-        <!-- All Reviews Full Modal -->
         <div id="allReviewsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:999; align-items:center; justify-content:center; padding:16px;">
           <div class="card" style="width:100%; max-width:440px; max-height:82dvh; margin:0; display:flex; flex-direction:column;">
             <h3 class="card-title" style="flex-shrink:0;">
@@ -1738,7 +1720,7 @@
         </div>
       </section>
 
-      <!-- CUSTOMER TAB 3: MY BOOKINGS (2 Boxes: Booking Open / Booking Done) -->
+      <!-- CUSTOMER TAB 3: MY BOOKINGS -->
       <section id="view-cust-mybookings" class="tab-view">
         <div class="card">
           <h3 class="card-title">📋 My Bookings, Live Tracking &amp; Chat</h3>
@@ -1862,7 +1844,6 @@
         </div>
       </section>
 
-      <!-- Admin View Artist Payout Profile Modal -->
       <div id="adminViewArtistPayoutModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:999; align-items:center; justify-content:center; padding:16px;">
         <div class="card" style="width:100%; max-width:420px; max-height:85dvh; overflow-y:auto; margin:0;">
           <h3 class="card-title">
@@ -1874,7 +1855,6 @@
       </div>
     </main>
 
-    <!-- Sticky Bottom Booking Bar -->
     <div id="stickyBookingBar">
       <div style="min-width:0;">
         <div style="font-size:0.74rem; color:var(--gold-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="stickySrvName">Bridal HD Makeup</div>
@@ -2706,15 +2686,16 @@
         .reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
 
       const effectivePendingFromStudio = Math.max(0, rawPendingFromStudio - verifiedStudioPayouts);
+      const effectiveDueToStudio = Math.max(0, rawDueToStudio - unsettledApprovedUtrAmt);
 
       return {
         myCompleted, myUtrList, myStudioPayouts, totalEarned,
         pendingFromStudio: effectivePendingFromStudio,
-        dueToStudio: rawDueToStudio,
+        dueToStudio: effectiveDueToStudio,
         unsettledApprovedUtrs,
         unsettledApprovedUtrAmt,
         verifiedStudioPayouts,
-        netWalletBalance: effectivePendingFromStudio - rawDueToStudio
+        netWalletBalance: effectivePendingFromStudio - effectiveDueToStudio
       };
     }
 
@@ -2881,12 +2862,21 @@
           $("liveAlertBanner").style.display = "flex"; showToast(`🔔 New Booking Available: ${newArrived.serviceName}`);
         }
         renderAdminBookings(); renderArtistWalletAndEarnings();
-      }));
-      unsubscribers.push(onSnapshot(WALLET_PAYMENTS_COL, (snap) => {
-        const list = []; snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        walletPayments = list; renderArtistWalletAndEarnings();
-      }));
+      }, (err) => { console.error("Artist bookings stream error:", err); }));
+
+      unsubscribers.push(onSnapshot(
+        query(WALLET_PAYMENTS_COL, where("artistUid", "==", currentUser.uid)),
+        { includeMetadataChanges: true },
+        (snap) => {
+          updateSyncBadge(snap.metadata.fromCache);
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          walletPayments = list;
+          renderArtistWalletAndEarnings();
+        },
+        (err) => { console.error("Artist wallet stream error:", err); }
+      ));
     }
 
     $("artistChangePassForm")?.addEventListener("submit", async (e) => {
@@ -3106,7 +3096,6 @@
         const wM = computeArtistWalletMetrics(selArtist.uid, getEffectiveArtistCommPct(selArtist));
         const adminNet = -wM.netWalletBalance;
         const hasPendingStudioPayout = wM.myStudioPayouts.some((p) => p.status === "pending_artist_verify");
-        const unsettledApprovedUtrs = wM.unsettledApprovedUtrs || [];
         const unsettledApprovedUtrAmt = Number(wM.unsettledApprovedUtrAmt) || 0;
         const pendingUtrsForArtist = walletPayments.filter(
           (w) => w.artistUid === selArtist.uid && w.direction !== "studio_to_artist" && w.status === "pending"
