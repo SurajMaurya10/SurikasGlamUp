@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Surika's Glam Up UI v30 — Enhanced Customer & Guest Experience -->
+<!-- Surika's Glam Up UI v31 — Cancelled Tab, Blinking Loop Fix & Review Fix -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -2447,16 +2447,19 @@
             <button type="button" class="bk-seg-btn" data-bk-seg="artist">💄 Artist</button>
           </div>
 
-          <!-- 3 Boxes: New Booking | Booking Confirm | Booking Done -->
-          <div class="bk-segment-tabs" id="adminBookingStageTabs">
-            <button type="button" class="bk-seg-btn active" data-bk-stage="new">
+          <!-- 4 Boxes: New Booking | Booking Confirm | Booking Done | Cancelled -->
+          <div class="bk-segment-tabs" id="adminBookingStageTabs" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+            <button type="button" class="bk-seg-btn active" data-bk-stage="new" style="font-size:0.64rem; padding:8px 2px;">
               🆕 New (<span id="bkStageNewCount">0</span>)
             </button>
-            <button type="button" class="bk-seg-btn" data-bk-stage="confirm">
+            <button type="button" class="bk-seg-btn" data-bk-stage="confirm" style="font-size:0.64rem; padding:8px 2px;">
               💄 Confirmed (<span id="bkStageConfirmCount">0</span>)
             </button>
-            <button type="button" class="bk-seg-btn" data-bk-stage="done">
+            <button type="button" class="bk-seg-btn" data-bk-stage="done" style="font-size:0.64rem; padding:8px 2px;">
               ✅ Done (<span id="bkStageDoneCount">0</span>)
+            </button>
+            <button type="button" class="bk-seg-btn" data-bk-stage="cancelled" style="font-size:0.64rem; padding:8px 2px;">
+              ❌ Cancelled (<span id="bkStageCancelledCount">0</span>)
             </button>
           </div>
 
@@ -3846,12 +3849,15 @@
       <section id="view-cust-mybookings" class="tab-view">
         <div class="card">
           <h3 class="card-title">My Bookings &amp; Live Tracking</h3>
-          <div class="sub-box-tabs">
-            <button type="button" class="sub-box-btn active" id="custBkTabOpen">
+          <div class="bk-segment-tabs" id="custBookingStageTabs">
+            <button type="button" class="bk-seg-btn active" id="custBkTabOpen">
               Active (<span id="custBkOpenCount">0</span>)
             </button>
-            <button type="button" class="sub-box-btn" id="custBkTabDone">
+            <button type="button" class="bk-seg-btn" id="custBkTabDone">
               Completed (<span id="custBkDoneCount">0</span>)
+            </button>
+            <button type="button" class="bk-seg-btn" id="custBkTabCancelled">
+              Cancelled (<span id="custBkCancelledCount">0</span>)
             </button>
           </div>
           <div id="customerBookingsList"></div>
@@ -4084,11 +4090,69 @@
     let dailyWindowDays = 7, currentEntryType = "income";
     let isSignupMode = false, activeTab = "cust-book", unsubscribers = [];
     let knownBookingIds = new Set(), initialBookingsLoaded = false;
+    let localReadBookingSigs = {}, attemptedReadSigs = new Set(), localReviewedBookingIds = new Set();
     let deferredInstallPrompt = null;
     let currentServiceImageBase64 = "", currentOccImageBase64 = "", currentStudioQrBase64 = "", currentArtistQrBase64 = "";
     let selectedReviewStars = 5;
     let pendingBookingAfterAuth = false;
     let activePayoutArtistObj = null;
+
+    function getBookingReadSig(b) {
+      const mLen = Array.isArray(b?.messages) ? b.messages.length : 0;
+      return `${b?.status || ""}|${mLen}|${b?.paymentStatus || ""}`;
+    }
+    function loadCustomerLocalState(uid) {
+      localReadBookingSigs = {}; attemptedReadSigs = new Set(); localReviewedBookingIds = new Set();
+      if (!uid) return;
+      try { localReadBookingSigs = JSON.parse(localStorage.getItem(`surika_read_${uid}`) || "{}") || {}; } catch (e) { localReadBookingSigs = {}; }
+      try {
+        const arr = JSON.parse(localStorage.getItem(`surika_reviewed_${uid}`) || "[]");
+        if (Array.isArray(arr)) localReviewedBookingIds = new Set(arr);
+      } catch (e) { localReviewedBookingIds = new Set(); }
+    }
+    function saveLocalReadSigs() {
+      if (!currentUser) return;
+      try { localStorage.setItem(`surika_read_${currentUser.uid}`, JSON.stringify(localReadBookingSigs)); } catch (e) {}
+    }
+    function saveLocalReviewedIds() {
+      if (!currentUser) return;
+      try { localStorage.setItem(`surika_reviewed_${currentUser.uid}`, JSON.stringify(Array.from(localReviewedBookingIds))); } catch (e) {}
+    }
+    function isBookingUnreadForCust(b) {
+      if (!b || b.unreadForCustomer !== true) return false;
+      return localReadBookingSigs[b.id] !== getBookingReadSig(b);
+    }
+    function updateCustUnreadDot() {
+      const cDot = $("custBookingDot");
+      if (!cDot) return;
+      const unreadCnt = bookings.filter((b) => isBookingUnreadForCust(b)).length;
+      cDot.style.display = unreadCnt > 0 ? "inline-block" : "none";
+      cDot.textContent = String(unreadCnt);
+    }
+    function markCustomerBookingsReadOnce() {
+      if (currentRole !== "customer" || !currentUser) return;
+      let changedLocal = false;
+      bookings.forEach((b) => {
+        if (b.unreadForCustomer !== true) return;
+        const sig = getBookingReadSig(b);
+        const key = `${b.id}::${sig}`;
+        if (localReadBookingSigs[b.id] !== sig) {
+          localReadBookingSigs[b.id] = sig;
+          changedLocal = true;
+        }
+        if (!attemptedReadSigs.has(key)) {
+          attemptedReadSigs.add(key);
+          updateDoc(doc(BOOKINGS_COL, b.id), { unreadForCustomer: false }).catch(() => {});
+        }
+      });
+      if (changedLocal) saveLocalReadSigs();
+      updateCustUnreadDot();
+    }
+    function hasBookingReview(b) {
+      if (!b) return false;
+      if (b.reviewSubmitted === true || localReviewedBookingIds.has(b.id)) return true;
+      return reviews.some((r) => r.bookingId === b.id && (!r.customerUid || r.customerUid === currentUser?.uid));
+    }
 
     const $ = (id) => document.getElementById(id);
 
@@ -4326,6 +4390,7 @@
         const list = []; snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
         list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         reviews = list; renderPublicReviews();
+        if (currentRole === "customer") renderCustomerBookingsList();
       }, () => {});
     }
 
@@ -4624,10 +4689,11 @@
       recalculateBookingSummary();
     }
 
-    function clearSubscriptions() { unsubscribers.forEach((fn) => fn && fn()); unsubscribers = []; initialBookingsLoaded = false; knownBookingIds.clear(); }
+    function clearSubscriptions() { unsubscribers.forEach((fn) => fn && fn()); unsubscribers = []; initialBookingsLoaded = false; knownBookingIds.clear(); attemptedReadSigs.clear(); }
 
     function setupInterfaceForRole(role, userData) {
       document.body.dataset.role = role;
+      if (role === "customer" && currentUser) loadCustomerLocalState(currentUser.uid);
       const kept = unsubscribers.slice(0, 1); unsubscribers.slice(1).forEach((fn) => fn && fn()); unsubscribers = kept;
       initialBookingsLoaded = false; knownBookingIds.clear();
       const nav = $("bottomNav"); nav.style.display = "grid";
@@ -4672,6 +4738,7 @@
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.toggle("active", v.id === `view-${tabName}`));
       if (tabName === "admin-bookings" || tabName === "cust-mybookings") $("liveAlertBanner").style.display = "none";
+      if (tabName === "cust-mybookings" && currentRole === "customer") { markCustomerBookingsReadOnce(); renderCustomerBookingsList(); }
       if (tabName === "artist-earnings") renderArtistWalletAndEarnings();
       updateStickyBarVisibility();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4914,8 +4981,9 @@
     $("admUtrTabApproved")?.addEventListener("click", () => { adminUtrBoxTab = "approved"; $("admUtrTabApproved").classList.add("active"); $("admUtrTabPending").classList.remove("active"); renderAdminUtrVerifications(); });
     $("admTicketTabOpen")?.addEventListener("click", () => { adminTicketBoxTab = "open"; $("admTicketTabOpen").classList.add("active"); $("admTicketTabReserved").classList.remove("active"); renderAdminTicketsList(); });
     $("admTicketTabReserved")?.addEventListener("click", () => { adminTicketBoxTab = "reserved"; $("admTicketTabReserved").classList.add("active"); $("admTicketTabOpen").classList.remove("active"); renderAdminTicketsList(); });
-    $("custBkTabOpen")?.addEventListener("click", () => { custBookingBoxTab = "open"; $("custBkTabOpen").classList.add("active"); $("custBkTabDone").classList.remove("active"); renderCustomerBookingsList(); });
-    $("custBkTabDone")?.addEventListener("click", () => { custBookingBoxTab = "done"; $("custBkTabDone").classList.add("active"); $("custBkTabOpen").classList.remove("active"); renderCustomerBookingsList(); });
+    $("custBkTabOpen")?.addEventListener("click", () => { custBookingBoxTab = "open"; $("custBkTabOpen").classList.add("active"); $("custBkTabDone")?.classList.remove("active"); $("custBkTabCancelled")?.classList.remove("active"); renderCustomerBookingsList(); });
+    $("custBkTabDone")?.addEventListener("click", () => { custBookingBoxTab = "done"; $("custBkTabDone").classList.add("active"); $("custBkTabOpen")?.classList.remove("active"); $("custBkTabCancelled")?.classList.remove("active"); renderCustomerBookingsList(); });
+    $("custBkTabCancelled")?.addEventListener("click", () => { custBookingBoxTab = "cancelled"; $("custBkTabCancelled").classList.add("active"); $("custBkTabOpen")?.classList.remove("active"); $("custBkTabDone")?.classList.remove("active"); renderCustomerBookingsList(); });
     $("artHistTabUnsettled")?.addEventListener("click", () => { artistHistSettleTab = "unsettled"; $("artHistTabUnsettled").classList.add("active"); $("artHistTabSettled").classList.remove("active"); renderArtistWalletAndEarnings(); });
     $("artHistTabSettled")?.addEventListener("click", () => { artistHistSettleTab = "settled"; $("artHistTabSettled").classList.add("active"); $("artHistTabUnsettled").classList.remove("active"); renderArtistWalletAndEarnings(); });
     $("admSpTabPending")?.addEventListener("click", () => { admStudioPayoutTab = "pending"; $("admSpTabPending").classList.add("active"); $("admSpTabVerified").classList.remove("active"); renderAdminStudioPayoutTracker($("adminArtistFilterSelect")?.value || "all"); });
@@ -5603,13 +5671,46 @@
     document.querySelectorAll("#starPicker .star-pick-btn").forEach((btn) => btn.addEventListener("click", () => { selectedReviewStars = Number(btn.dataset.star) || 5; document.querySelectorAll("#starPicker .star-pick-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.star) <= selectedReviewStars)); }));
     $("closeReviewModalBtn")?.addEventListener("click", () => { $("writeReviewModal").style.display = "none"; });
     $("submitReviewBtn")?.addEventListener("click", async () => {
+      const btn = $("submitReviewBtn");
+      if (!btn || btn.disabled) return;
       const bkId = $("revBkId").value, srvName = $("revServiceName").value, comment = $("revCommentInput").value.trim();
       if (!bkId || !currentUser) return;
+      btn.disabled = true;
+      const origLabel = btn.textContent;
+      btn.textContent = "Submitting...";
       try {
-        await addDoc(REVIEWS_COL, { bookingId: bkId, customerUid: currentUser.uid, customerName: currentUserProfile?.name || (currentUser.email || "Customer").split("@")[0], serviceName: srvName, rating: selectedReviewStars, comment, status: "approved", createdAt: serverTimestamp() });
-        await updateDoc(doc(BOOKINGS_COL, bkId), { reviewSubmitted: true });
-        $("writeReviewModal").style.display = "none"; $("revCommentInput").value = ""; showToast("Thank you for sharing your review");
-      } catch (e) { showToast("Could not submit review"); }
+        const custName = currentUserProfile?.name || (currentUser.email || "Customer").split("@")[0];
+        const newRef = await addDoc(REVIEWS_COL, {
+          bookingId: bkId,
+          customerUid: currentUser.uid,
+          customerName: custName,
+          serviceName: srvName,
+          rating: selectedReviewStars,
+          comment,
+          status: "approved",
+          createdAt: serverTimestamp()
+        });
+        // Update booking flag best-effort (never fail the review UX if Firestore rules restrict it)
+        localReviewedBookingIds.add(bkId);
+        saveLocalReviewedIds();
+        const bkObj = bookings.find((x) => x.id === bkId);
+        if (bkObj) bkObj.reviewSubmitted = true;
+        if (!reviews.some((r) => r.bookingId === bkId && r.customerUid === currentUser.uid)) {
+          reviews.unshift({ id: newRef.id, bookingId: bkId, customerUid: currentUser.uid, customerName: custName, serviceName: srvName, rating: selectedReviewStars, comment, status: "approved" });
+        }
+        updateDoc(doc(BOOKINGS_COL, bkId), { reviewSubmitted: true }).catch(() => {});
+        $("writeReviewModal").style.display = "none";
+        $("revCommentInput").value = "";
+        renderPublicReviews();
+        renderCustomerBookingsList();
+        showToast("✅ Review submitted successfully!");
+      } catch (e) {
+        console.error("Review submit error:", e);
+        showToast("Could not submit review. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+      }
     });
 
     function initAdminDefaults() { if (!$("monthPicker").value) $("monthPicker").value = getCurrentMonthStr(); if (!$("entryDate").value) $("entryDate").value = getTodayStr(); populateCategoryDropdown(); renderCategoriesTab(); renderOccasionControls(); }
@@ -5730,12 +5831,14 @@
       const newList = baseList.filter((b) => b.status === "pending" || b.status === "payment_processing");
       const confirmList = baseList.filter((b) => ["confirmed", "on_the_way", "arrived", "in_progress"].includes(b.status));
       const doneList = baseList.filter((b) => b.status === "completed");
+      const cancelledList = baseList.filter((b) => b.status === "cancelled");
 
       if ($("bkStageNewCount")) $("bkStageNewCount").textContent = String(newList.length);
       if ($("bkStageConfirmCount")) $("bkStageConfirmCount").textContent = String(confirmList.length);
       if ($("bkStageDoneCount")) $("bkStageDoneCount").textContent = String(doneList.length);
+      if ($("bkStageCancelledCount")) $("bkStageCancelledCount").textContent = String(cancelledList.length);
 
-      const listToRender = adminBookingStage === "confirm" ? confirmList : adminBookingStage === "done" ? doneList : newList;
+      const listToRender = adminBookingStage === "confirm" ? confirmList : adminBookingStage === "done" ? doneList : adminBookingStage === "cancelled" ? cancelledList : newList;
 
       if (!listToRender.length) { box.innerHTML = `<div class="empty-state">${currentRole === "artist" ? "No bookings in this box right now." : "No bookings found in this stage."}</div>`; return; }
 
@@ -6046,13 +6149,23 @@
     function startCustomerStreams() {
       unsubscribers.push(onSnapshot(query(BOOKINGS_COL, where("customerUid", "==", currentUser.uid)), { includeMetadataChanges: true }, (snap) => {
         updateSyncBadge(snap.metadata.fromCache);
-        const list = []; let hasNewStudioMsg = false;
-        snap.forEach((d) => { const item = { id: d.id, ...d.data() }; list.push(item); if (item.unreadForCustomer === true) hasNewStudioMsg = true; });
-        list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); bookings = list;
-        const cDot = $("custBookingDot"), unreadCnt = bookings.filter((b) => b.unreadForCustomer === true).length;
-        if (cDot) { cDot.style.display = unreadCnt > 0 ? "inline-block" : "none"; cDot.textContent = unreadCnt; }
-        if (hasNewStudioMsg && activeTab !== "cust-mybookings") { triggerNativeNotification("Surika's Glam Up", "New booking update or chat message!", "cust-mybookings"); $("liveAlertText").textContent = "New update or message from Surika's Glam Up"; $("liveAlertBanner").style.display = "flex"; }
-        updateNextSessionBar(); renderCustomerBookingsList();
+        const list = [];
+        snap.forEach((d) => { list.push({ id: d.id, ...d.data() }); });
+        list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        bookings = list;
+        if (activeTab === "cust-mybookings") {
+          markCustomerBookingsReadOnce();
+        } else {
+          const hasUnread = bookings.some((b) => isBookingUnreadForCust(b));
+          updateCustUnreadDot();
+          if (hasUnread) {
+            triggerNativeNotification("Surika's Glam Up", "New booking update or chat message!", "cust-mybookings");
+            $("liveAlertText").textContent = "New update or message from Surika's Glam Up";
+            $("liveAlertBanner").style.display = "flex";
+          }
+        }
+        updateNextSessionBar();
+        renderCustomerBookingsList();
       }));
       unsubscribers.push(onSnapshot(query(TICKETS_COL, where("customerUid", "==", currentUser.uid)), (snap) => { const list = []; snap.forEach((d) => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); tickets = list; renderCustomerTicketsList(); }));
     }
@@ -6181,18 +6294,27 @@
 
     function renderCustomerBookingsList() {
       const box = $("customerBookingsList");
-      const openBookings = bookings.filter((b) => b.status !== "completed");
+      const openBookings = bookings.filter((b) => b.status !== "completed" && b.status !== "cancelled");
       const doneBookings = bookings.filter((b) => b.status === "completed");
+      const cancelledBookings = bookings.filter((b) => b.status === "cancelled");
       if ($("custBkOpenCount")) $("custBkOpenCount").textContent = String(openBookings.length);
       if ($("custBkDoneCount")) $("custBkDoneCount").textContent = String(doneBookings.length);
-      const listToShow = custBookingBoxTab === "done" ? doneBookings : openBookings;
+      if ($("custBkCancelledCount")) $("custBkCancelledCount").textContent = String(cancelledBookings.length);
+      const listToShow = custBookingBoxTab === "done" ? doneBookings : custBookingBoxTab === "cancelled" ? cancelledBookings : openBookings;
       if (!listToShow.length) {
-        box.innerHTML = `<div class="empty-state">${custBookingBoxTab === "done" ? "No completed appointments yet." : "No active bookings right now.<br>Explore our signature packages to book your next visit."}<div style="margin-top:14px;"><button type="button" class="btn-sm btn-rose-gold" onclick="document.querySelector('[data-tab=cust-book]')?.click()" style="padding:9px 18px; border-radius:999px;">Browse Services</button></div></div>`;
+        const emptyMsg = custBookingBoxTab === "done"
+          ? "No completed appointments yet."
+          : custBookingBoxTab === "cancelled"
+            ? "No cancelled bookings."
+            : "No active bookings right now.<br>Explore our signature packages to book your next visit.";
+        box.innerHTML = `<div class="empty-state">${emptyMsg}${custBookingBoxTab === "open" ? `<div style="margin-top:14px;"><button type="button" class="btn-sm btn-rose-gold" onclick="document.querySelector('[data-tab=cust-book]')?.click()" style="padding:9px 18px; border-radius:999px;">Browse Services</button></div>` : ""}</div>`;
         return;
       }
       const stepsOrder = ["confirmed", "on_the_way", "arrived", "in_progress", "completed"];
       box.innerHTML = listToShow.map((b) => {
         const isCancelled = b.status === "cancelled", isCompleted = b.status === "completed", isPayProc = b.status === "payment_processing";
+        const isUnread = isBookingUnreadForCust(b);
+        const alreadyReviewed = hasBookingReview(b);
         const curIdx = stepsOrder.indexOf(b.status), msgs = Array.isArray(b.messages) ? [...b.messages] : [];
         const payInfoLine = b.paymentStatus === "paid_to_studio" ? `<div style="font-size:0.76rem; color:var(--income); margin-top:4px;">Payment verified (Paid to Surika's Glam Up)</div>` : b.paymentMode === "studio_qr" ? `<div style="font-size:0.76rem; color:var(--gold-light); margin-top:4px;">Payment verifying • UTR: <strong>${escapeHTML(b.paymentUtr || "-")}</strong></div>` : `<div style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">Payment: Pay after service</div>`;
         const stepsHTML = isCancelled ? `<div style="color:#FF75A0; font-size:0.82rem; font-weight:600; margin-top:8px;">This booking has been cancelled.</div>` : `<div class="timeline-box">${[
@@ -6202,8 +6324,9 @@
           { key: "in_progress", title: "Service Started", sub: "Your session is in progress" },
           { key: "completed", title: "Completed", sub: `Completed (+${studioConfig.bookingRewardCoins} Surika Coins earned)` }
         ].map((st, idx) => `<div class="tl-step ${curIdx >= idx ? "done" : ""} ${curIdx === idx ? "current" : ""}"><div class="tl-dot">${curIdx >= idx ? "✓" : idx + 1}</div><div><div class="tl-title">${st.title}</div><div class="tl-sub">${st.sub}</div></div></div>`).join("")}</div>`;
-        const reviewActionHtml = (isCompleted && !b.reviewSubmitted) ? `<button type="button" class="btn-sm btn-rose-gold" style="width:100%; margin-top:10px; padding:10px;" data-open-review="${escapeHTML(b.id)}" data-rev-srv="${escapeHTML(b.serviceName)}">Rate &amp; Write a Review</button>` : (isCompleted && b.reviewSubmitted) ? `<div style="font-size:0.76rem; color:var(--income); font-weight:600; margin-top:8px; text-align:center;">Thank you for sharing your review.</div>` : "";
-        return `<div class="booking-card ${b.unreadForCustomer ? "unread" : ""}"><div class="bk-head-row"><div class="bk-head-main"><strong style="font-size:0.98rem;">${escapeHTML(b.serviceName)}</strong><div style="color:var(--gold-light); font-weight:700; font-size:0.95rem; margin-top:2px;">${formatINR(b.price)}</div></div><span class="status-badge ${isCancelled ? "st-cancelled" : isCompleted ? "st-completed" : isPayProc ? "st-pending" : "st-confirmed"}">${escapeHTML(String(b.status || "pending").replace(/_/g, " ").toUpperCase())}</span></div><div class="bk-meta-row"><span>${escapeHTML(b.date)}</span><span>• Ready by ${escapeHTML(formatTime12h(b.time))}</span></div>${b.venueAddress ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">${escapeHTML(b.venueAddress)}</div>` : ""}${b.addonsText ? `<div style="font-size:0.76rem; color:var(--gold-light); margin-top:3px;">Add-ons: ${escapeHTML(b.addonsText)}</div>` : ""}${payInfoLine}${stepsHTML}${reviewActionHtml}<div class="bk-chat-box"><div style="font-size:0.74rem; font-weight:600; color:var(--gold-light); margin-bottom:5px;">Studio Chat</div><div class="bk-chat-list">${msgs.length ? msgs.map((m) => `<div class="chat-bubble ${getChatBubbleClass(m)}"><strong>${escapeHTML(getChatSenderTag(m))}:</strong> ${escapeHTML(m.text)}<span style="font-size:0.65rem; opacity:0.7; display:block;">${escapeHTML(m.at || "")}</span></div>`).join("") : `<div style="font-size:0.75rem; color:var(--text-muted);">Have a question about timing or your look? Message us below.</div>`}</div><div style="display:flex; gap:6px;"><input type="text" id="custChat_${escapeHTML(b.id)}" placeholder="Write a message..." style="padding:8px 10px; font-size:0.82rem;" /><button type="button" class="btn-sm btn-gold" data-cust-chat="${escapeHTML(b.id)}">Send</button></div></div></div>`;
+        const reviewActionHtml = (isCompleted && !alreadyReviewed) ? `<button type="button" class="btn-sm btn-rose-gold" style="width:100%; margin-top:10px; padding:10px;" data-open-review="${escapeHTML(b.id)}" data-rev-srv="${escapeHTML(b.serviceName)}">Rate &amp; Write a Review</button>` : (isCompleted && alreadyReviewed) ? `<div style="font-size:0.76rem; color:var(--income); font-weight:600; margin-top:8px; text-align:center;">✅ Thank you for sharing your review.</div>` : "";
+        const chatBoxHtml = isCancelled ? "" : `<div class="bk-chat-box"><div style="font-size:0.74rem; font-weight:600; color:var(--gold-light); margin-bottom:5px;">Studio Chat</div><div class="bk-chat-list">${msgs.length ? msgs.map((m) => `<div class="chat-bubble ${getChatBubbleClass(m)}"><strong>${escapeHTML(getChatSenderTag(m))}:</strong> ${escapeHTML(m.text)}<span style="font-size:0.65rem; opacity:0.7; display:block;">${escapeHTML(m.at || "")}</span></div>`).join("") : `<div style="font-size:0.75rem; color:var(--text-muted);">Have a question about timing or your look? Message us below.</div>`}</div><div style="display:flex; gap:6px;"><input type="text" id="custChat_${escapeHTML(b.id)}" placeholder="Write a message..." style="padding:8px 10px; font-size:0.82rem;" /><button type="button" class="btn-sm btn-gold" data-cust-chat="${escapeHTML(b.id)}">Send</button></div></div>`;
+        return `<div class="booking-card ${isUnread ? "unread" : ""}"><div class="bk-head-row"><div class="bk-head-main"><strong style="font-size:0.98rem;">${escapeHTML(b.serviceName)}</strong><div style="color:var(--gold-light); font-weight:700; font-size:0.95rem; margin-top:2px;">${formatINR(b.price)}</div></div><span class="status-badge ${isCancelled ? "st-cancelled" : isCompleted ? "st-completed" : isPayProc ? "st-pending" : "st-confirmed"}">${escapeHTML(String(b.status || "pending").replace(/_/g, " ").toUpperCase())}</span></div><div class="bk-meta-row"><span>${escapeHTML(b.date)}</span><span>• Ready by ${escapeHTML(formatTime12h(b.time))}</span></div>${b.venueAddress ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">${escapeHTML(b.venueAddress)}</div>` : ""}${b.addonsText ? `<div style="font-size:0.76rem; color:var(--gold-light); margin-top:3px;">Add-ons: ${escapeHTML(b.addonsText)}</div>` : ""}${payInfoLine}${stepsHTML}${reviewActionHtml}${chatBoxHtml}</div>`;
       }).join("");
       box.querySelectorAll("button[data-open-review]").forEach((btn) => btn.addEventListener("click", () => { $("revBkId").value = btn.dataset.openReview; $("revServiceName").value = btn.dataset.revSrv; $("revServiceLabel").textContent = btn.dataset.revSrv; selectedReviewStars = 5; document.querySelectorAll("#starPicker .star-pick-btn").forEach((b) => b.classList.add("active")); $("writeReviewModal").style.display = "flex"; }));
       box.querySelectorAll("button[data-cust-chat]").forEach((btn) => btn.addEventListener("click", async () => {
@@ -6213,7 +6336,6 @@
         msgs.push({ sender: "customer", senderRole: "customer", senderName: currentUserProfile?.name || "Customer", text: txt, at: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) });
         await updateDoc(doc(BOOKINGS_COL, id), { messages: msgs, seenByAdmin: false, unreadForCustomer: false }); showToast("Message sent");
       }));
-      if (activeTab === "cust-mybookings") bookings.filter((b) => b.unreadForCustomer === true).forEach((b) => updateDoc(doc(BOOKINGS_COL, b.id), { unreadForCustomer: false }).catch(() => {}));
     }
 
     $("raiseTicketForm").addEventListener("submit", async (e) => {
@@ -6428,7 +6550,7 @@
       updateStickyBarVisibility();
     }, { passive: true });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=30").then((r) => r.update()).catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=31").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
