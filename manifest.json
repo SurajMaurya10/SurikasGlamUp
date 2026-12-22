@@ -1,13 +1,13 @@
 {
   "name": "Surika's Glam Up",
   "short_name": "Surika's",
-  "description": "Surika's Glam Up — पार्लर कमाई, खर्चा और मुनाफ़ा हिसाब-किताब ऐप",
+  "description": "Surika's Glam Up by Samarthika — Bridal HD Makeup, Party Makeup, Facial, Hair Spa & Online Appointment Booking.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#121110",
-  "theme_color": "#1a1a1a",
+  "background_color": "#09080C",
+  "theme_color": "#09080C",
   "icons": [
     {
       "src": "icon-192.png",
