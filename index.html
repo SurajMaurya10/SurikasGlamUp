@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Surika's Glam Up UI v31 — Cancelled Tab, Blinking Loop Fix & Review Fix -->
+<!-- Surika's Glam Up UI v32 — 16:9 Hero Banner & Google SEO Fix -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -16,14 +16,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Surika's" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://app.surikasglamup.workers.dev/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="https://app.surikasglamup.workers.dev/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="https://app.surikasglamup.workers.dev/icon-192.png" />
 
   <!-- Google Search Site Name, Logo & Description -->
-  <meta name="description" content="Surika’s Glam Up by Samarthika - Bridal HD Makeup, Party Makeup, Facial, Hair Spa & Beauty Parlour Online Appointment Booking." />
-  <meta property="og:site_name" content="Surika’s Glam Up" />
-  <meta property="og:title" content="Surika’s Glam Up - Beauty Parlour & Makeup Studio" />
-  <meta property="og:description" content="Book your bridal makeup, party makeup, facial, and beauty services online at Surika’s Glam Up." />
+  <meta name="application-name" content="Surika's Glam Up" />
+  <meta name="description" content="Surika's Glam Up by Samarthika - Bridal HD Makeup, Party Makeup, Facial, Hair Spa & Beauty Parlour Online Appointment Booking." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Surika's Glam Up" />
+  <meta property="og:title" content="Surika's Glam Up - Beauty Parlour & Makeup Studio" />
+  <meta property="og:description" content="Book your bridal makeup, party makeup, facial, and beauty services online at Surika's Glam Up." />
   <meta property="og:image" content="https://app.surikasglamup.workers.dev/icon-512.png" />
   <meta property="og:url" content="https://app.surikasglamup.workers.dev/" />
   <link rel="canonical" href="https://app.surikasglamup.workers.dev/" />
@@ -33,7 +36,7 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Surika's Glam Up",
-    "alternateName": ["Surika's Glam Up by Samarthika", "Surikas Glam Up"],
+    "alternateName": ["Surikas Glam Up", "Surika's Glam Up by Samarthika", "app.surikasglamup.workers.dev"],
     "url": "https://app.surikasglamup.workers.dev/"
   }
   </script>
@@ -44,7 +47,7 @@
     "@type": "BeautySalon",
     "name": "Surika's Glam Up",
     "image": "https://app.surikasglamup.workers.dev/icon-512.png",
-    "logo": "https://app.surikasglamup.workers.dev/icon-192.png",
+    "logo": "https://app.surikasglamup.workers.dev/icon-512.png",
     "url": "https://app.surikasglamup.workers.dev/"
   }
   </script>
@@ -802,94 +805,109 @@
       white-space: nowrap; padding: 0;
     }
 
-    /* ================= SIGNATURE HERO BANNER ================= */
+    /* ================= SIGNATURE HERO BANNER (16:9 CINEMATIC) ================= */
     .sig-hero-card {
       position: relative;
-      border-radius: 26px;
+      border-radius: 22px;
       overflow: hidden;
-      border: 1px solid rgba(212, 175, 55, 0.34);
-      background:
-        linear-gradient(106deg, rgba(9, 7, 13, 0.96) 0%, rgba(16, 11, 21, 0.86) 46%, rgba(16, 11, 21, 0.18) 100%),
-        var(--hero-bg-img, url('https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80')) right center / cover no-repeat;
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      background: #0D0A12;
       margin-bottom: 12px;
-      box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      box-shadow: 0 22px 52px -18px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .sig-hero-visual {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 184px;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(96deg, rgba(9, 7, 13, 0.94) 0%, rgba(14, 10, 20, 0.80) 40%, rgba(14, 10, 20, 0.24) 68%, rgba(14, 10, 20, 0.06) 100%),
+        var(--hero-bg-img, url('https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80')) center 22% / cover no-repeat;
     }
     .sig-hero-inner {
-      padding: 30px 20px 22px;
-      max-width: 74%;
-    }
-    @media (max-width: 420px) {
-      .sig-hero-inner { max-width: 84%; padding: 26px 17px 20px; }
+      position: relative;
+      z-index: 2;
+      padding: 14px 15px;
+      max-width: 68%;
+      width: 100%;
     }
     .sig-hero-kicker {
-      font-size: 0.64rem; font-weight: 600;
-      letter-spacing: 0.22em; text-transform: uppercase;
-      color: var(--gold-light); opacity: 0.92;
+      font-size: 0.56rem; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold-light); opacity: 0.94;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .sig-hero-title {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.78rem; font-weight: 700;
+      font-size: 1.24rem; font-weight: 700;
       color: #FFFFFF;
-      margin: 8px 0 9px; line-height: 1.12;
-      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.58);
+      margin: 4px 0 5px; line-height: 1.12;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.65);
     }
     .sig-hero-desc {
-      font-size: 0.79rem; color: rgba(245, 240, 246, 0.88);
-      line-height: 1.55; margin: 0 0 13px; font-weight: 300;
+      font-size: 0.65rem; color: rgba(245, 240, 246, 0.88);
+      line-height: 1.38; margin: 0 0 7px; font-weight: 300;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .sig-hero-rating {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 0.75rem; font-weight: 600; color: var(--gold-light);
-      margin-bottom: 16px;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.66rem; font-weight: 600; color: var(--gold-light);
+      margin-bottom: 9px;
     }
-    .sig-hero-rating svg { width: 13px; height: 13px; fill: var(--gold-light); stroke: var(--gold-light); }
+    .sig-hero-rating svg { width: 11px; height: 11px; fill: var(--gold-light); stroke: var(--gold-light); }
     .sig-hero-actions {
-      display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+      display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
     }
     .sig-hero-cta-primary {
       background: var(--gold-grad);
       color: #141008;
       border: none;
       border-radius: 999px;
-      padding: 11px 20px;
+      padding: 8px 13px;
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 26px -8px rgba(212, 175, 55, 0.52);
+      box-shadow: 0 8px 20px -6px rgba(212, 175, 55, 0.55);
       transition: transform 0.18s var(--ease), filter 0.18s;
       white-space: nowrap;
     }
     .sig-hero-cta-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
     .sig-hero-cta-secondary {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(15, 12, 20, 0.52);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 999px;
-      padding: 10px 17px;
+      padding: 7px 11px;
       font-family: inherit;
-      font-size: 0.76rem;
+      font-size: 0.67rem;
       font-weight: 500;
       cursor: pointer;
       transition: background 0.18s, border-color 0.18s, transform 0.18s var(--ease);
       white-space: nowrap;
     }
-    .sig-hero-cta-secondary:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(243, 220, 148, 0.5); transform: translateY(-1px); }
+    .sig-hero-cta-secondary:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(243, 220, 148, 0.5); transform: translateY(-1px); }
     .sig-hero-trust {
-      display: flex; justify-content: space-evenly; align-items: center; gap: 8px;
-      background: rgba(9, 8, 13, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(212, 175, 55, 0.18);
-      padding: 10px 12px;
-      font-size: 0.64rem; color: #DFD8D0; font-weight: 500;
-      white-space: nowrap; overflow-x: auto;
-      scrollbar-width: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(9, 8, 13, 0.94);
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+      padding: 8px 11px;
+      font-size: 0.61rem; color: #DFD8D0; font-weight: 500;
+      white-space: nowrap;
     }
     .sig-hero-trust span { flex-shrink: 0; }
-    .sig-hero-trust::-webkit-scrollbar { display: none; }
+    @media (max-width: 359px) {
+      .sig-hero-inner { max-width: 72%; padding: 12px 12px; }
+      .sig-hero-title { font-size: 1.12rem; }
+      .sig-hero-trust { font-size: 0.56rem; padding: 7px 8px; }
+    }
 
     /* Social Proof Metrics Strip */
     .lux-proof-strip {
@@ -2096,8 +2114,17 @@
       .app-header { padding-left: 24px; padding-right: 24px; }
       .container { padding: 18px 20px 24px; }
       .card { padding: 22px 22px; }
-      .sig-hero-inner { padding: 34px 30px 26px; max-width: 64%; }
-      .sig-hero-title { font-size: 2.08rem; }
+      .sig-hero-visual { min-height: 0; }
+      .sig-hero-inner { padding: 28px 30px; max-width: 60%; }
+      .sig-hero-kicker { font-size: 0.68rem; letter-spacing: 0.22em; }
+      .sig-hero-title { font-size: 2.05rem; margin: 8px 0 9px; line-height: 1.1; }
+      .sig-hero-desc { font-size: 0.86rem; line-height: 1.5; margin: 0 0 12px; -webkit-line-clamp: 3; }
+      .sig-hero-rating { font-size: 0.8rem; margin-bottom: 16px; gap: 6px; }
+      .sig-hero-rating svg { width: 14px; height: 14px; }
+      .sig-hero-actions { gap: 10px; }
+      .sig-hero-cta-primary { padding: 11px 22px; font-size: 0.82rem; }
+      .sig-hero-cta-secondary { padding: 10px 18px; font-size: 0.8rem; }
+      .sig-hero-trust { font-size: 0.72rem; padding: 10px 22px; justify-content: space-evenly; }
       .bottom-nav { bottom: 12px; padding: 7px 10px; }
       #stickyBookingBar { bottom: 86px; }
     }
@@ -3463,7 +3490,7 @@
 
         <div class="cust-search-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="custServiceSearch" placeholder="Search bridal, party makeup, facial, hair spa..." />
+          <input type="search" id="custServiceSearch" placeholder="Search bridal, party, facial, hair..." />
         </div>
 
         <div class="next-session-strip" id="nextSessionStrip">
@@ -3471,26 +3498,28 @@
           <button type="button" id="nextSessionTrackBtn">Track Live →</button>
         </div>
 
-        <!-- Editorial Signature Hero -->
+        <!-- Editorial Signature Hero (16:9 Cinematic) -->
         <div class="sig-hero-card" id="sigHeroCard">
-          <div class="sig-hero-inner">
-            <div class="sig-hero-kicker">Samarthika's Signature Studio</div>
-            <h2 class="sig-hero-title">Timeless Bridal &amp; Glam Artistry</h2>
-            <p class="sig-hero-desc">Flawless HD makeup, custom hairstyling &amp; draping crafted to last all day — at our studio or your venue.</p>
-            <div class="sig-hero-rating">
-              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              <span id="heroAvgRating">4.9</span>
-              <span style="color:rgba(240,234,240,0.72); font-weight:400;" id="heroRevCount">(140+ Reviews)</span>
-            </div>
-            <div class="sig-hero-actions">
-              <button type="button" class="sig-hero-cta-primary" id="bannerExploreBtn">Book Appointment</button>
-              <button type="button" class="sig-hero-cta-secondary" id="heroExploreLooksBtn">Explore Looks</button>
+          <div class="sig-hero-visual">
+            <div class="sig-hero-inner">
+              <div class="sig-hero-kicker">Samarthika's Studio</div>
+              <h2 class="sig-hero-title">Timeless<br />Bridal &amp; Glam</h2>
+              <p class="sig-hero-desc">HD makeup, hair &amp; draping crafted to last all day.</p>
+              <div class="sig-hero-rating">
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span id="heroAvgRating">4.9</span>
+                <span style="color:rgba(240,234,240,0.72); font-weight:400;" id="heroRevCount">(140+ Reviews)</span>
+              </div>
+              <div class="sig-hero-actions">
+                <button type="button" class="sig-hero-cta-primary" id="bannerExploreBtn">Book Now</button>
+                <button type="button" class="sig-hero-cta-secondary" id="heroExploreLooksBtn">Explore Looks</button>
+              </div>
             </div>
           </div>
           <div class="sig-hero-trust">
-            <span>MAC &amp; Huda Beauty</span>
+            <span>MAC &amp; Huda</span>
             <span style="opacity:0.35;">•</span>
-            <span>Studio &amp; Home Service</span>
+            <span>Studio &amp; Home</span>
             <span style="opacity:0.35;">•</span>
             <span>Sanitized Kit</span>
           </div>
@@ -6550,7 +6579,7 @@
       updateStickyBarVisibility();
     }, { passive: true });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=31").then((r) => r.update()).catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=32").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
