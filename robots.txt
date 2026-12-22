@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://app.surikaglamup.workers.dev/sitemap.xml
+Sitemap: https://app.surikasglamup.workers.dev/sitemap.xml
