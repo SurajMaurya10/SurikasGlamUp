@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<!-- Surika's Glam Up — Custom Auth Action Page (Password Reset & Email Verification) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Reset Password — Surika's Glam Up</title>
+  <meta name="theme-color" content="#09080C" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #09080C;
+      --text: #F9F7F4;
+      --text-muted: #B9B2BE;
+      --text-dim: #8D8595;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-gold: rgba(212, 175, 55, 0.34);
+      --pink: #E91E63;
+      --pink-soft: #FF85AE;
+      --pink-grad: linear-gradient(135deg, #EC2F70 0%, #B81450 100%);
+      --pink-glow: 0 8px 24px -6px rgba(233, 30, 99, 0.45);
+      --gold-dark: #D4AF37;
+      --gold-light: #F3DC94;
+      --gold-grad: linear-gradient(135deg, #E8C96A 0%, #C99C28 52%, #F3DE9D 100%);
+      --income: #34D399;
+      --income-bg: rgba(52, 211, 153, 0.12);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(520px circle at 85% 0%, rgba(233, 30, 99, 0.16), transparent 60%),
+        radial-gradient(480px circle at 10% 90%, rgba(212, 175, 55, 0.12), transparent 58%),
+        linear-gradient(180deg, #0A090E 0%, #07060A 100%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background:
+        radial-gradient(280px circle at 50% -10%, rgba(212, 175, 55, 0.14), transparent 65%),
+        linear-gradient(165deg, rgba(26, 21, 33, 0.96) 0%, rgba(14, 12, 19, 0.98) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 26px;
+      padding: 30px 24px 26px;
+      box-shadow: 0 30px 76px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      text-align: center;
+      animation: rise 0.35s var(--ease);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #FFFFFF;
+      border: 2px solid var(--gold-dark);
+      box-shadow: 0 0 0 5px rgba(212, 175, 55, 0.12), 0 12px 30px rgba(0, 0, 0, 0.55);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.65rem;
+      color: var(--gold-light);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 5px 0 20px;
+      font-weight: 500;
+    }
+
+    .email-pill {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.24rem;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+
+    .desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 18px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .pass-wrap {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 46px 12px 14px;
+      outline: none;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    input::placeholder { color: var(--text-dim); font-size: 0.86rem; }
+    input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.16);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .eye-btn:hover { color: var(--gold-light); }
+
+    .btn-primary {
+      display: inline-block;
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--pink-grad);
+      box-shadow: var(--pink-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s var(--ease), filter 0.2s var(--ease);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-gold {
+      background: var(--gold-grad);
+      color: #141008;
+      font-weight: 700;
+      box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.48);
+    }
+
+    .msg-error {
+      color: var(--pink-soft);
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-top: 11px;
+      min-height: 18px;
+    }
+
+    .status-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      margin: 6px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: var(--income-bg);
+      border: 1.5px solid rgba(52, 211, 153, 0.38);
+      color: var(--income);
+    }
+    .status-icon.err {
+      background: rgba(244, 63, 117, 0.14);
+      border-color: rgba(244, 63, 117, 0.36);
+      color: var(--pink-soft);
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(212, 175, 55, 0.18);
+      border-top-color: var(--gold-light);
+      border-radius: 50%;
+      margin: 18px auto 14px;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .state { display: none; }
+    .state.active { display: block; }
+
+    .foot {
+      margin-top: 18px;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="icon-512.png" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://app.surikasglamup.workers.dev/icon-512.png';}" alt="Surika's Glam Up" class="logo" />
+    <h1>Surika's Glam Up</h1>
+    <div class="brand-sub">By Samarthika • Secure Account</div>
+
+    <!-- Loading State -->
+    <div id="stateLoading" class="state active">
+      <div class="spinner"></div>
+      <p class="desc" style="margin-bottom:0;">Verifying your secure link…</p>
+    </div>
+
+    <!-- Reset Password Form -->
+    <div id="stateReset" class="state">
+      <h2 class="title">Create New Password</h2>
+      <div class="email-pill" id="resetEmailPill"></div>
+      <form id="resetForm">
+        <div class="field-group">
+          <label for="newPass">New Password (min 6 characters)</label>
+          <div class="pass-wrap">
+            <input type="password" id="newPass" placeholder="Enter new password" minlength="6" required autocomplete="new-password" />
+            <button type="button" class="eye-btn" data-toggle="newPass">Show</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="confirmPass">Confirm New Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="confirmPass" placeholder="Re-enter new password" minlength="6" required autocomplete="new-password" />
+            <button type="button" class="eye-btn" data-toggle="confirmPass">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="savePassBtn">Update Password</button>
+        <div id="formError" class="msg-error"></div>
+      </form>
+    </div>
+
+    <!-- Success State -->
+    <div id="stateSuccess" class="state">
+      <div class="status-icon">✓</div>
+      <h2 class="title" id="successTitle">Password Updated!</h2>
+      <p class="desc" id="successDesc">Your password has been changed securely. You can now sign in to your Surika's Glam Up account.</p>
+      <a href="https://app.surikasglamup.workers.dev/" class="btn-primary btn-gold">Open Surika's Glam Up</a>
+    </div>
+
+    <!-- Error / Invalid State -->
+    <div id="stateError" class="state">
+      <div class="status-icon err">!</div>
+      <h2 class="title" id="errorTitle">Link Expired or Invalid</h2>
+      <p class="desc" id="errorDesc">This link may have expired or already been used. Please request a fresh password reset link from the login screen.</p>
+      <a href="https://app.surikasglamup.workers.dev/" class="btn-primary btn-gold">Back to Surika's Glam Up</a>
+    </div>
+
+    <div class="foot">Protected account security by Surika's Glam Up</div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getAuth, verifyPasswordResetCode, confirmPasswordReset, applyActionCode
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD9azzAB3lHO5jWtuKiraIl8P6SFw2BSCs",
+      authDomain: "surika-s-glam-up.firebaseapp.com",
+      projectId: "surika-s-glam-up",
+      storageBucket: "surika-s-glam-up.firebasestorage.app",
+      messagingSenderId: "359745708238",
+      appId: "1:359745708238:web:9fe6ec9778791d0cba709f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const $ = (id) => document.getElementById(id);
+    const showState = (id) => {
+      document.querySelectorAll(".state").forEach((el) => el.classList.toggle("active", el.id === id));
+    };
+
+    // Show / Hide password toggles
+    document.querySelectorAll(".eye-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const inp = $(btn.dataset.toggle);
+        if (!inp) return;
+        const isPass = inp.type === "password";
+        inp.type = isPass ? "text" : "password";
+        btn.textContent = isPass ? "Hide" : "Show";
+      });
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") || "";
+    const oobCode = params.get("oobCode") || "";
+
+    function showErr(title, desc) {
+      $("errorTitle").textContent = title;
+      $("errorDesc").textContent = desc;
+      showState("stateError");
+    }
+
+    async function init() {
+      if (!mode || !oobCode) {
+        showErr("Invalid Request", "Please open the password reset link directly from your email inbox.");
+        return;
+      }
+
+      if (mode === "resetPassword") {
+        try {
+          const email = await verifyPasswordResetCode(auth, oobCode);
+          $("resetEmailPill").textContent = email;
+          showState("stateReset");
+        } catch (err) {
+          showErr(
+            "Link Expired or Used",
+            "This password reset link is no longer valid. Please tap 'Forgot password?' in the app to get a new link."
+          );
+        }
+        return;
+      }
+
+      if (mode === "verifyEmail") {
+        try {
+          await applyActionCode(auth, oobCode);
+          $("successTitle").textContent = "Email Verified!";
+          $("successDesc").textContent = "Your email address has been verified successfully. You can now continue using Surika's Glam Up.";
+          showState("stateSuccess");
+        } catch (err) {
+          showErr(
+            "Verification Link Expired",
+            "This verification link has expired or was already used. Please request a new one from the app."
+          );
+        }
+        return;
+      }
+
+      if (mode === "recoverEmail") {
+        try {
+          await applyActionCode(auth, oobCode);
+          $("successTitle").textContent = "Email Restored!";
+          $("successDesc").textContent = "Your previous email address has been restored securely. We recommend updating your password.";
+          showState("stateSuccess");
+        } catch (err) {
+          showErr("Link Expired", "This recovery link is no longer valid or was already used.");
+        }
+        return;
+      }
+
+      showErr("Unsupported Action", "Please return to Surika's Glam Up and try again.");
+    }
+
+    $("resetForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newPass = $("newPass").value;
+      const confirmPass = $("confirmPass").value;
+      const errEl = $("formError");
+      const btn = $("savePassBtn");
+      errEl.textContent = "";
+
+      if (newPass.length < 6) {
+        errEl.textContent = "Password must be at least 6 characters.";
+        return;
+      }
+      if (newPass !== confirmPass) {
+        errEl.textContent = "Passwords do not match.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Updating…";
+      try {
+        await confirmPasswordReset(auth, oobCode, newPass);
+        $("successTitle").textContent = "Password Updated!";
+        $("successDesc").textContent = "Your new password is saved. You can now log in to Surika's Glam Up with your new password.";
+        showState("stateSuccess");
+      } catch (err) {
+        if (err.code === "auth/weak-password") {
+          errEl.textContent = "Please choose a stronger password (at least 6 characters).";
+        } else if (err.code === "auth/expired-action-code" || err.code === "auth/invalid-action-code") {
+          showErr("Link Expired", "This link expired while resetting. Please request a new reset link.");
+        } else {
+          errEl.textContent = "Could not update password. Please try again.";
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Update Password";
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
