@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Surika's Glam Up UI v34 — Dedicated Payment Processing Box -->
+<!-- Surika's Glam Up UI v36 — Artist Showcase, Portfolio, Direct Booking & User ID Login -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -2063,7 +2063,7 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
-    #modifyBookingModal .card, #allReviewsModal .card, #writeReviewModal .card, #editCustomerModal .card, #adminViewArtistPayoutModal .card {
+    #modifyBookingModal .card, #allReviewsModal .card, #writeReviewModal .card, #editCustomerModal .card, #adminViewArtistPayoutModal .card, #artistProfileModal .card, #adminEditArtistProfileModal .card {
       border-color: var(--border-gold);
       background: linear-gradient(165deg, rgba(24, 20, 31, 0.98) 0%, rgba(14, 12, 19, 0.99) 100%);
       animation: modalRise 0.28s var(--ease);
@@ -2103,7 +2103,115 @@
       box-shadow: var(--shadow-float);
     }
     .bottom-nav.admin-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .bottom-nav.cust-grid { grid-template-columns: repeat(4, 1fr); }
+    .bottom-nav.cust-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+    /* ================= ARTIST SHOWCASE & PORTFOLIO (UI v36) ================= */
+    .artist-slider {
+      display: flex; gap: 11px; overflow-x: auto;
+      padding: 4px 2px 10px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .artist-slider::-webkit-scrollbar { display: none; }
+    .artist-mini-card {
+      min-width: 152px; max-width: 152px; flex-shrink: 0;
+      background: linear-gradient(160deg, rgba(25, 20, 32, 0.94) 0%, rgba(14, 11, 19, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px; padding: 13px 10px 11px;
+      text-align: center; cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: transform 0.22s var(--ease), border-color 0.22s;
+    }
+    .artist-mini-card:hover { transform: translateY(-2px); border-color: var(--border-gold); }
+    .artist-mini-card .rank-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: var(--gold-grad); color: #120F0A;
+      font-size: 0.58rem; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(212, 175, 55, 0.35);
+    }
+    .artist-avatar {
+      width: 68px; height: 68px; border-radius: 50%;
+      margin: 2px auto 8px;
+      background: linear-gradient(145deg, #2B1D31 0%, #441E35 100%);
+      border: 2px solid var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.55rem; color: var(--gold-light);
+      overflow: hidden; flex-shrink: 0;
+    }
+    .artist-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .artist-avatar.lg { width: 92px; height: 92px; margin: 0; font-size: 2.1rem; }
+    .artist-avatar.sm { width: 46px; height: 46px; margin: 0; font-size: 1.1rem; }
+    .artist-mini-name { font-size: 0.82rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist-mini-spec { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist-mini-rate { font-size: 0.68rem; font-weight: 600; color: var(--gold-light); margin-top: 5px; }
+    .artist-card {
+      background: linear-gradient(155deg, rgba(24, 19, 31, 0.94) 0%, rgba(14, 11, 19, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, transform 0.2s var(--ease);
+    }
+    .artist-card:hover { border-color: var(--border-gold); transform: translateY(-1px); }
+    .artist-card-top { display: flex; align-items: center; gap: 13px; }
+    .artist-card-info { flex: 1; min-width: 0; }
+    .artist-card-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .artist-card-name { font-family: 'Playfair Display', Georgia, serif; font-size: 1.06rem; font-weight: 700; color: var(--gold-light); line-height: 1.2; }
+    .artist-rank-pill {
+      font-size: 0.6rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--gold-grad); color: #120F0A; white-space: nowrap;
+    }
+    .artist-avail-pill {
+      font-size: 0.6rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .artist-avail-pill.on { background: var(--income-bg); color: var(--income); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .artist-avail-pill.off { background: rgba(244, 63, 117, 0.14); color: var(--pink-soft); border: 1px solid rgba(244, 63, 117, 0.3); }
+    .artist-card-spec { font-size: 0.74rem; color: var(--text); margin-top: 3px; font-weight: 500; }
+    .artist-card-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+    .artist-thumb-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 11px; }
+    .artist-thumb-strip img {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+      border-radius: 10px; border: 1px solid var(--border);
+      cursor: pointer; background: #1A1522;
+    }
+    .artist-card-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin-top: 12px; }
+    .artist-portfolio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 8px; }
+    @media (min-width: 480px) { .artist-portfolio-grid { grid-template-columns: repeat(3, 1fr); } }
+    .artist-portfolio-item {
+      position: relative; border-radius: 13px; overflow: hidden;
+      border: 1px solid var(--border); background: #16121C;
+    }
+    .artist-portfolio-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; cursor: pointer; }
+    .artist-portfolio-cap {
+      padding: 5px 7px; font-size: 0.67rem; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .artist-portfolio-del {
+      position: absolute; top: 5px; right: 5px;
+      width: 24px; height: 24px; border-radius: 50%;
+      border: none; background: rgba(9, 8, 13, 0.85); color: #FF75A0;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pref-artist-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 13px;
+    }
+    .pref-artist-box.any { background: rgba(255, 255, 255, 0.03); border-color: var(--border); }
+    .lux-toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
+      margin-bottom: 8px; font-size: 0.8rem;
+    }
+    .lux-toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--pink); flex-shrink: 0; }
+    #artistProfileModal, #adminEditArtistProfileModal, #portfolioLightboxModal {
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
     .bottom-nav.artist-grid { grid-template-columns: repeat(3, 1fr); }
 
     .nav-btn {
@@ -2843,6 +2951,83 @@
             </div>
             <button type="submit" class="btn-primary" id="saveArtPayoutBtn">💾 Save Payout Details</button>
           </form>
+        </div>
+
+        <div class="acc-box" id="artistPublicShowcaseCard">
+          <button type="button" class="acc-head" data-acc-toggle="accArtistShowcaseBody">
+            <div class="acc-head-left">
+              <span class="acc-ico">🌟</span>
+              <div class="acc-text">
+                <strong>My Public Showcase Profile</strong>
+                <small>Photo, bio, specialty &amp; work gallery for customers</small>
+              </div>
+            </div>
+            <div class="acc-head-right">
+              <span class="acc-badge" id="artShowcaseStatusBadge">Public</span>
+              <span class="acc-chev">▾</span>
+            </div>
+          </button>
+          <div class="acc-body" id="accArtistShowcaseBody">
+            <div id="artShowcaseLockedNotice" style="display:none; background:rgba(244,63,117,0.12); border:1px solid var(--border-rose); color:#FF94B8; font-size:0.78rem; padding:9px 11px; border-radius:12px; margin-bottom:10px;">
+              🔒 Profile editing is currently locked by Admin. Contact Studio Admin to update.
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+              <div class="artist-avatar" id="artSelfPhotoPreview" style="margin:0;">💄</div>
+              <div style="flex:1; min-width:0;">
+                <label for="artSelfPhotoInput" style="margin-bottom:4px;">Profile Photo</label>
+                <input type="file" id="artSelfPhotoInput" accept="image/*" style="padding:7px; font-size:0.78rem;" />
+              </div>
+            </div>
+            <form id="artistSelfShowcaseForm">
+              <div class="field-group">
+                <label for="artSelfDisplayName">Display Name *</label>
+                <input type="text" id="artSelfDisplayName" placeholder="e.g. Priya Sharma" required maxlength="50" />
+              </div>
+              <div class="field-group">
+                <label for="artSelfSpecialty">Specialty (e.g. Bridal HD • Airbrush • Party)</label>
+                <input type="text" id="artSelfSpecialty" placeholder="Bridal HD, Party Makeup, Hair Styling" maxlength="90" />
+              </div>
+              <div class="grid-2-safe">
+                <div class="field-group">
+                  <label for="artSelfExp">Experience (Years)</label>
+                  <input type="number" id="artSelfExp" min="0" max="50" placeholder="e.g. 4" />
+                </div>
+                <div class="field-group">
+                  <label for="artSelfLocation">City / Area</label>
+                  <input type="text" id="artSelfLocation" placeholder="Rajajipuram, Lucknow" maxlength="50" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="artSelfBio">Bio &amp; Working Style</label>
+                <textarea id="artSelfBio" rows="3" maxlength="350" placeholder="Apne kaam karne ka tarika, products (MAC/Huda), aur bridal specialty likhein..."></textarea>
+              </div>
+              <label class="lux-toggle-row">
+                <span>🟢 Accepting New Bookings</span>
+                <input type="checkbox" id="artSelfAvailableCb" checked />
+              </label>
+              <button type="submit" class="btn-primary" id="saveArtSelfShowcaseBtn" style="margin-top:6px;">💾 Save Public Profile</button>
+            </form>
+
+            <div style="margin-top:16px; padding-top:14px; border-top:1px dashed rgba(255,255,255,0.12);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <strong style="font-size:0.86rem; color:var(--gold-light);">📸 My Work Portfolio (<span id="artSelfPortCount">0</span>/6)</strong>
+                <button type="button" class="btn-sm btn-rose-gold" id="artPreviewOwnProfileBtn">👁 Preview</button>
+              </div>
+              <div class="grid-2-safe" style="margin-bottom:8px;">
+                <input type="text" id="artSelfPortCaption" placeholder="Caption (e.g. Bridal HD Look)" maxlength="45" style="padding:9px 11px; font-size:0.8rem;" />
+                <select id="artSelfPortTag" style="padding:9px 11px; font-size:0.8rem;">
+                  <option value="Bridal">Bridal</option>
+                  <option value="Engagement">Engagement</option>
+                  <option value="Party">Party</option>
+                  <option value="Hair">Hair</option>
+                  <option value="Mehendi">Mehendi</option>
+                  <option value="Glam">Glam</option>
+                </select>
+              </div>
+              <input type="file" id="artSelfPortUploadInput" accept="image/*" style="padding:8px; font-size:0.78rem; margin-bottom:8px;" />
+              <div class="artist-portfolio-grid" id="artSelfPortfolioGrid"></div>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -3610,6 +3795,18 @@
           </div>
         </div>
 
+        <!-- Top Ranked Artists Strip (UI v36) -->
+        <div id="homeTopArtistsSection" style="display:none; margin-bottom:6px;">
+          <div class="sec-head" style="margin-top:8px;">
+            <div>
+              <h3>Top Rated Artists</h3>
+              <span class="sec-head-sub">View portfolios &amp; book your favorite artist</span>
+            </div>
+            <button type="button" class="sec-link" id="homeSeeAllArtistsBtn">View all ›</button>
+          </div>
+          <div class="artist-slider" id="homeTopArtistsSlider"></div>
+        </div>
+
         <!-- Popular Occasions -->
         <div class="sec-head">
           <div>
@@ -3868,6 +4065,24 @@
               </label>
             </div>
 
+            <!-- Preferred Artist Choice (UI v36) -->
+            <div class="field-group">
+              <label>Preferred Makeup Artist</label>
+              <div class="pref-artist-box any" id="prefArtistBox">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                  <div class="artist-avatar sm" id="prefArtistAvatar">✨</div>
+                  <div style="min-width:0;">
+                    <strong id="prefArtistName" style="display:block; font-size:0.84rem; color:var(--gold-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Any Available Artist</strong>
+                    <span id="prefArtistSub" style="display:block; font-size:0.69rem; color:var(--text-muted);">Fastest confirmation • Or choose your favorite</span>
+                  </div>
+                </div>
+                <div style="display:flex; gap:5px; flex-shrink:0;">
+                  <button type="button" class="btn-sm btn-purple" id="choosePrefArtistBtn" style="padding:6px 10px; font-size:0.7rem;">Choose</button>
+                  <button type="button" class="btn-sm btn-red" id="clearPrefArtistBtn" style="display:none; padding:6px 8px; font-size:0.7rem;">✕</button>
+                </div>
+              </div>
+            </div>
+
             <div class="field-group">
               <label for="bkNote">Special Note (optional)</label>
               <input type="text" id="bkNote" placeholder="Skin type, outfit color, or any request" maxlength="120" />
@@ -4072,6 +4287,127 @@
         </div>
       </section>
 
+      <!-- CUSTOMER TAB: ARTISTS DIRECTORY (UI v36) -->
+      <section id="view-cust-artists" class="tab-view">
+        <div class="cust-hero-banner" style="padding:16px 16px 14px; margin-bottom:12px;">
+          <div class="cust-hero-badge">Verified Studio Partners</div>
+          <h2 class="cust-hero-title" style="font-size:1.36rem;">Meet Our Makeup Artists</h2>
+          <p class="cust-hero-sub" style="margin-bottom:0;">View portfolio photos, real client reviews &amp; book your favorite artist directly.</p>
+        </div>
+        <div class="field-group" style="margin-bottom:10px;">
+          <input type="search" id="custArtistSearch" placeholder="Search artist name, bridal, airbrush, party..." style="border-radius:999px; padding:11px 16px; font-size:0.86rem;" />
+        </div>
+        <div class="filter-chips" id="custArtistFilterChips">
+          <button type="button" class="f-chip active" data-art-filter="All">All</button>
+          <button type="button" class="f-chip" data-art-filter="Top Rated">Top Rated</button>
+          <button type="button" class="f-chip" data-art-filter="Bridal">Bridal</button>
+          <button type="button" class="f-chip" data-art-filter="Party">Party</button>
+          <button type="button" class="f-chip" data-art-filter="Available">Available</button>
+        </div>
+        <div id="customerArtistsList"></div>
+      </section>
+
+      <!-- Customer Public Artist Profile Modal (UI v36) -->
+      <div id="artistProfileModal" style="display:none; position:fixed; inset:0; background:rgba(5,4,8,0.84); z-index:998; align-items:center; justify-content:center; padding:14px;">
+        <div class="card" style="width:100%; max-width:460px; max-height:88dvh; overflow-y:auto; margin:0; padding:18px 16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-size:0.72rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold-light);">Artist Profile</span>
+            <button type="button" id="closeArtistProfileModalBtn" class="btn-sm btn-red" style="padding:6px 12px;">Close ✕</button>
+          </div>
+          <div id="artistProfileModalBody"></div>
+        </div>
+      </div>
+
+      <!-- Full-Screen Portfolio Photo Lightbox (UI v36) -->
+      <div id="portfolioLightboxModal" style="display:none; position:fixed; inset:0; background:rgba(5,4,8,0.94); z-index:1005; align-items:center; justify-content:center; padding:18px; flex-direction:column; gap:12px;">
+        <button type="button" id="closeLightboxBtn" class="btn-sm btn-red" style="position:absolute; top:16px; right:16px; padding:8px 14px;">Close ✕</button>
+        <img id="lightboxImg" src="" alt="Portfolio look" style="max-width:96vw; max-height:76dvh; border-radius:16px; border:1px solid var(--border-gold); object-fit:contain; box-shadow:0 20px 60px rgba(0,0,0,0.85);" />
+        <div id="lightboxCaption" style="font-size:0.86rem; color:var(--gold-light); text-align:center; max-width:90vw;"></div>
+      </div>
+
+      <!-- Admin Edit Artist Public Profile Modal (UI v36) -->
+      <div id="adminEditArtistProfileModal" style="display:none; position:fixed; inset:0; background:rgba(5,4,8,0.84); z-index:999; align-items:center; justify-content:center; padding:14px;">
+        <div class="card" style="width:100%; max-width:460px; max-height:88dvh; overflow-y:auto; margin:0; padding:18px 16px;">
+          <h3 class="card-title">
+            <span>🌟 Edit Artist Public Profile</span>
+            <button type="button" id="closeAdmEditArtProfBtn" class="btn-sm btn-red">Close</button>
+          </h3>
+          <div id="admEditArtIdLabel" style="font-size:0.74rem; color:var(--text-muted); margin:-8px 0 12px;"></div>
+          <label class="lux-toggle-row">
+            <span>👁 Show on Customer Dashboard</span>
+            <input type="checkbox" id="admArtVisibleCb" checked />
+          </label>
+          <label class="lux-toggle-row">
+            <span>🟢 Accepting New Bookings</span>
+            <input type="checkbox" id="admArtAvailableCb" checked />
+          </label>
+          <label class="lux-toggle-row">
+            <span>🔓 Allow Artist to Edit &amp; Upload Photos</span>
+            <input type="checkbox" id="admArtAllowEditCb" checked />
+          </label>
+          <div style="display:flex; align-items:center; gap:12px; margin:12px 0;">
+            <div class="artist-avatar" id="admArtPhotoPreview" style="margin:0;">💄</div>
+            <div style="flex:1; min-width:0;">
+              <label for="admArtPhotoInput" style="margin-bottom:4px;">Profile Photo</label>
+              <input type="file" id="admArtPhotoInput" accept="image/*" style="padding:7px; font-size:0.78rem;" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="admArtDisplayName">Display Name *</label>
+            <input type="text" id="admArtDisplayName" maxlength="50" />
+          </div>
+          <div class="field-group">
+            <label for="admArtSpecialty">Specialty / Tags</label>
+            <input type="text" id="admArtSpecialty" placeholder="Bridal HD, Airbrush, Party" maxlength="90" />
+          </div>
+          <div class="grid-2-safe">
+            <div class="field-group">
+              <label for="admArtExp">Experience (Yrs)</label>
+              <input type="number" id="admArtExp" min="0" max="50" />
+            </div>
+            <div class="field-group">
+              <label for="admArtManualRank">Rank Priority (0 = Auto)</label>
+              <input type="number" id="admArtManualRank" min="0" max="99" placeholder="0=Auto, 1=Top" />
+            </div>
+          </div>
+          <div class="grid-2-safe">
+            <div class="field-group">
+              <label for="admArtLocation">City / Area</label>
+              <input type="text" id="admArtLocation" placeholder="Rajajipuram, Lucknow" maxlength="50" />
+            </div>
+            <div class="field-group">
+              <label for="admArtCompOverride">Completed Jobs (Optional)</label>
+              <input type="number" id="admArtCompOverride" min="0" max="99999" placeholder="Auto" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="admArtBio">Bio &amp; Working Style</label>
+            <textarea id="admArtBio" rows="3" maxlength="350" placeholder="Artist's style, signature look &amp; products..."></textarea>
+          </div>
+          <button type="button" id="saveAdmArtPublicBtn" class="btn-primary">💾 Save Artist Profile</button>
+
+          <div style="margin-top:16px; padding-top:14px; border-top:1px dashed rgba(255,255,255,0.12);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <strong style="font-size:0.86rem; color:var(--gold-light);">📸 Portfolio Photos (<span id="admArtPortCount">0</span>/6)</strong>
+              <button type="button" class="btn-sm btn-purple" id="admArtPreviewBtn">👁 Preview</button>
+            </div>
+            <div class="grid-2-safe" style="margin-bottom:8px;">
+              <input type="text" id="admArtPortCaption" placeholder="Caption (e.g. Reception Glam)" maxlength="45" style="padding:9px 11px; font-size:0.8rem;" />
+              <select id="admArtPortTag" style="padding:9px 11px; font-size:0.8rem;">
+                <option value="Bridal">Bridal</option>
+                <option value="Engagement">Engagement</option>
+                <option value="Party">Party</option>
+                <option value="Hair">Hair</option>
+                <option value="Mehendi">Mehendi</option>
+                <option value="Glam">Glam</option>
+              </select>
+            </div>
+            <input type="file" id="admArtPortUploadInput" accept="image/*" style="padding:8px; font-size:0.78rem; margin-bottom:8px;" />
+            <div class="artist-portfolio-grid" id="admArtPortfolioGrid"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Admin View Artist Payout Profile Modal -->
       <div id="adminViewArtistPayoutModal" style="display:none; position:fixed; inset:0; background:rgba(5,4,8,0.82); z-index:999; align-items:center; justify-content:center; padding:16px;">
         <div class="card" style="width:100%; max-width:420px; max-height:85dvh; overflow-y:auto; margin:0;">
@@ -4136,6 +4472,42 @@
     const TICKETS_COL = collection(db, "parlours", "surika", "tickets");
     const REVIEWS_COL = collection(db, "parlours", "surika", "reviews");
     const WALLET_PAYMENTS_COL = collection(db, "parlours", "surika", "wallet_payments");
+    const LOGIN_IDS_COL = collection(db, "parlours", "surika", "login_ids");
+    const ARTISTS_PUBLIC_COL = collection(db, "parlours", "surika", "artists_public");
+    let publicArtists = [], selectedArtistFilter = "All", selectedPreferredArtist = null;
+    let viewingArtistUid = "", adminEditingArtistUid = "", adminEditingArtistPortfolio = [];
+    let artistSelfPortfolio = [], artistSelfPhotoB64 = "", adminArtistPhotoB64 = "";
+    const syncedPublicArtistUids = new Set();
+    const syncedLoginIdKeys = new Set();
+
+    async function syncUserLoginId(shortId, email, uid = "", oldShortId = "") {
+      const cleanId = String(shortId || "").replace(/\s+/g, "").toUpperCase();
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const cleanOld = String(oldShortId || "").replace(/\s+/g, "").toUpperCase();
+      if (cleanOld && cleanOld !== cleanId) {
+        await deleteDoc(doc(LOGIN_IDS_COL, cleanOld)).catch(() => {});
+      }
+      if (!cleanId || !cleanEmail.includes("@")) return;
+      const cacheKey = `${cleanId}::${cleanEmail}`;
+      if (syncedLoginIdKeys.has(cacheKey)) return;
+      syncedLoginIdKeys.add(cacheKey);
+      try {
+        await setDoc(doc(LOGIN_IDS_COL, cleanId), { shortId: cleanId, email: cleanEmail, uid: uid || "" }, { merge: true });
+      } catch (e) {
+        syncedLoginIdKeys.delete(cacheKey);
+      }
+    }
+
+    function syncAllLoginIdsForAdmin(usersList) {
+      if (currentRole !== "admin" || !Array.isArray(usersList)) return;
+      usersList.forEach((u) => {
+        if (!u || !u.email) return;
+        const isSuper = u.uid === superAdminUid;
+        const effRole = isSuper || u.role === "admin" ? "admin" : u.role === "artist" ? "artist" : "customer";
+        const sid = formatShortUserId(effRole, u.shortId || "", u.uid || u.id || "");
+        syncUserLoginId(sid, u.email, u.uid || u.id || "");
+      });
+    }
 
     const DEFAULT_INCOME_CATS = ["Facial", "Hair Cut", "Bridal Makeup", "Waxing", "Threading", "Hair Spa", "Manicure/Pedicure"];
     const DEFAULT_EXPENSE_CATS = ["Rent", "Electricity Bill", "Products/Stock", "Salary", "Marketing", "Other"];
@@ -4287,11 +4659,19 @@
       if (!actionable) return false;
       return staffSeen.bookings[b.id] !== getStaffBookingSig(b);
     }
+    function isBookingVisibleToArtist(b, uid) {
+      if (!b || !uid) return false;
+      if (b.assignedArtistUid === uid) return true;
+      if (!b.assignedArtistUid && b.status === "pending") {
+        return !b.preferredArtistUid || b.preferredArtistUid === uid;
+      }
+      return false;
+    }
     function isBookingUnseenForArtist(b) {
       if (!b || !currentUser) return false;
-      const isOpenPool = !b.assignedArtistUid && b.status === "pending";
+      const isOpenForMe = !b.assignedArtistUid && b.status === "pending" && (!b.preferredArtistUid || b.preferredArtistUid === currentUser.uid);
       const isMyActive = b.assignedArtistUid === currentUser.uid && b.status !== "completed" && b.status !== "cancelled";
-      if (!isOpenPool && !isMyActive) return false;
+      if (!isOpenForMe && !isMyActive) return false;
       return staffSeen.bookings[b.id] !== getStaffBookingSig(b);
     }
     function isBookingUnseenForStaff(b) {
@@ -4310,7 +4690,7 @@
       bookings.forEach((b) => {
         const shouldTrack = currentRole === "admin"
           ? (b.seenByAdmin === false || b.status === "pending" || b.status === "payment_processing")
-          : ((!b.assignedArtistUid && b.status === "pending") || (b.assignedArtistUid === currentUser.uid && b.status !== "completed" && b.status !== "cancelled"));
+          : ((!b.assignedArtistUid && b.status === "pending" && (!b.preferredArtistUid || b.preferredArtistUid === currentUser.uid)) || (b.assignedArtistUid === currentUser.uid && b.status !== "completed" && b.status !== "cancelled"));
         if (!shouldTrack) return;
         const sig = getStaffBookingSig(b);
         if (staffSeen.bookings[b.id] !== sig) {
@@ -4603,8 +4983,17 @@
       onSnapshot(REVIEWS_COL, (snap) => {
         const list = []; snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
         list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        reviews = list; renderPublicReviews();
+        reviews = list; renderPublicReviews(); renderCustomerArtistsUI();
         if (currentRole === "customer") renderCustomerBookingsList();
+      }, () => {});
+      onSnapshot(ARTISTS_PUBLIC_COL, (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, uid: d.id, ...d.data() }));
+        publicArtists = list;
+        renderCustomerArtistsUI();
+        if (currentRole === "artist") populateArtistSelfShowcaseUI();
+        if (currentRole === "admin") renderMoreArtistSearchList();
+        if (viewingArtistUid && $("artistProfileModal")?.style.display === "flex") openArtistProfileModal(viewingArtistUid);
       }, () => {});
     }
 
@@ -4620,7 +5009,7 @@
       const nav = $("bottomNav");
       nav.style.display = "grid";
       nav.className = "bottom-nav cust-grid";
-      nav.innerHTML = `<button type="button" class="nav-btn active" data-tab="cust-book"><span class="ico">🏠</span><span>Home</span></button><button type="button" class="nav-btn" data-tab="cust-explore"><span class="ico">🔍</span><span>Explore</span></button><button type="button" class="nav-btn" data-tab="cust-mybookings"><span class="ico">📅</span><span>Bookings</span></button><button type="button" class="nav-btn" data-tab="cust-help"><span class="ico">👤</span><span>Login</span></button>`;
+      nav.innerHTML = `<button type="button" class="nav-btn active" data-tab="cust-book"><span class="ico">🏠</span><span>Home</span></button><button type="button" class="nav-btn" data-tab="cust-artists"><span class="ico">💄</span><span>Artists</span></button><button type="button" class="nav-btn" data-tab="cust-explore"><span class="ico">🔍</span><span>Explore</span></button><button type="button" class="nav-btn" data-tab="cust-mybookings"><span class="ico">📅</span><span>Bookings</span></button><button type="button" class="nav-btn" data-tab="cust-help"><span class="ico">👤</span><span>Login</span></button>`;
       bindNavEvents();
       switchTab("cust-book");
       updateStickyBarVisibility();
@@ -4759,21 +5148,46 @@
     $("tabSignupMode").addEventListener("click", () => { isSignupMode = true; $("tabSignupMode").classList.add("active"); $("tabLoginMode").classList.remove("active"); $("signupNameGroup").style.display = "block"; $("signupPhoneGroup").style.display = "block"; if (localStorage.getItem("surika_ref_uid")) $("referralBannerInSignup").style.display = "block"; $("forgotPassWrap").style.display = "none"; $("authSubmitBtn").textContent = "Create Free Account"; $("authError").textContent = ""; });
 
     $("forgotPassBtn").addEventListener("click", async () => {
-      const email = $("authEmail").value.trim(), errBox = $("authError");
-      if (!email || !email.includes("@")) { errBox.style.color = "#FF75A0"; errBox.textContent = "Please enter your email address above first."; $("authEmail").focus(); return; }
-      try { await sendPasswordResetEmail(auth, email); errBox.style.color = "var(--income)"; errBox.textContent = "Password reset link sent to your email."; showToast("Password reset link sent"); }
+      const rawId = $("authEmail").value.trim(), errBox = $("authError");
+      if (!rawId) { errBox.style.color = "#FF75A0"; errBox.textContent = "Please enter your Email or User ID above first."; $("authEmail").focus(); return; }
+      const resolved = await resolveLoginIdentifierToEmail(rawId);
+      if (!resolved.email) {
+        errBox.style.color = "#FF75A0";
+        errBox.textContent = resolved.reason === "permission_denied"
+          ? "User ID lookup blocked by Firebase Rules. Please enter your Email address."
+          : `User ID "${resolved.id}" not found. Please enter your registered Email.`;
+        $("authEmail").focus();
+        return;
+      }
+      try { await sendPasswordResetEmail(auth, resolved.email); errBox.style.color = "var(--income)"; errBox.textContent = "Password reset link sent to your registered email."; showToast("Password reset link sent"); }
       catch (err) { errBox.style.color = "#FF75A0"; errBox.textContent = "Email address not registered or invalid."; }
     });
 
     async function resolveLoginIdentifierToEmail(identifier) {
       const raw = String(identifier || "").trim();
-      if (raw.includes("@")) return raw;
-      const upper = raw.toUpperCase();
+      if (!raw) return { email: null, reason: "empty", id: "" };
+      if (raw.includes("@")) return { email: raw, reason: "direct", id: raw };
+      const upper = raw.replace(/\s+/g, "").toUpperCase();
+      let sawPermDenied = false;
+      try {
+        const idSnap = await getDoc(doc(LOGIN_IDS_COL, upper));
+        if (idSnap.exists()) {
+          const foundEmail = String(idSnap.data().email || "").trim();
+          if (foundEmail.includes("@")) return { email: foundEmail, reason: "login_ids", id: upper };
+        }
+      } catch (e) {
+        if (e?.code === "permission-denied") sawPermDenied = true;
+      }
       try {
         const snap = await getDocs(query(USERS_COL, where("shortId", "==", upper)));
-        if (!snap.empty) return snap.docs[0].data().email || raw;
-      } catch (e) {}
-      return raw;
+        if (!snap.empty) {
+          const foundEmail = String(snap.docs[0].data().email || "").trim();
+          if (foundEmail.includes("@")) return { email: foundEmail, reason: "users_query", id: upper };
+        }
+      } catch (e) {
+        if (e?.code === "permission-denied") sawPermDenied = true;
+      }
+      return { email: null, reason: sawPermDenied ? "permission_denied" : "not_found", id: upper };
     }
 
     $("authForm").addEventListener("submit", async (e) => {
@@ -4795,16 +5209,24 @@
           const savedRef = localStorage.getItem("surika_ref_uid") || "";
           const validRef = (savedRef && savedRef !== cred.user.uid) ? savedRef : "";
           await setDoc(doc(USERS_COL, cred.user.uid), { uid: cred.user.uid, shortId, email, name: name || email.split("@")[0], phone: phone || "", role: "customer", coins: welcomeBonus, referredBy: validRef, referralRewarded: false, adminVerified: true, createdAt: serverTimestamp() });
+          await syncUserLoginId(shortId, email, cred.user.uid);
           localStorage.removeItem("surika_ref_uid");
           showToast(`Welcome! Your ID: ${shortId} (+₹${welcomeBonus} Coins)`);
         } else {
-          const emailToUse = await resolveLoginIdentifierToEmail(rawId);
-          await signInWithEmailAndPassword(auth, emailToUse, pass);
+          const resolved = await resolveLoginIdentifierToEmail(rawId);
+          if (!resolved.email) {
+            errBox.textContent = resolved.reason === "permission_denied"
+              ? "User ID login needs Firebase Rule update. Please sign in with your Email for now."
+              : `User ID "${resolved.id}" not found. Check your ID or sign in with your Email.`;
+            return;
+          }
+          await signInWithEmailAndPassword(auth, resolved.email, pass);
         }
         $("authScreen").style.display = "none";
       } catch (err) {
         let msg = "Sign in failed. Please check your User ID / Email and password.";
         if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") msg = "Incorrect User ID / Email or password.";
+        else if (err.code === "auth/invalid-email") msg = "Please enter a valid Email address or User ID (e.g. AR8663).";
         else if (err.code === "auth/email-already-in-use") msg = "This email is already registered. Please sign in.";
         else if (err.code === "auth/weak-password") msg = "Password must be at least 6 characters long.";
         errBox.textContent = msg;
@@ -4852,7 +5274,9 @@
         const isSuper = (user.uid === superAdminUid);
         if (!userSnap.exists()) {
           const initRole = isSuper ? "admin" : "customer";
-          await setDoc(userRef, { uid: user.uid, shortId: formatShortUserId(initRole, "", user.uid), email: user.email || "", name: (user.email || "User").split("@")[0], phone: "", coins: studioConfig.welcomeCoins, role: initRole, adminVerified: true, createdAt: serverTimestamp() });
+          const newSid = formatShortUserId(initRole, "", user.uid);
+          await setDoc(userRef, { uid: user.uid, shortId: newSid, email: user.email || "", name: (user.email || "User").split("@")[0], phone: "", coins: studioConfig.welcomeCoins, role: initRole, adminVerified: true, createdAt: serverTimestamp() });
+          syncUserLoginId(newSid, user.email || "", user.uid);
         } else {
           const uD = userSnap.data();
           const expectedRole = isSuper ? "admin" : (uD.role || "customer");
@@ -4860,6 +5284,7 @@
           if ((isSuper && uD.role !== "admin") || uD.shortId !== expectedShortId) {
             await updateDoc(userRef, { role: expectedRole, shortId: expectedShortId }).catch(() => {});
           }
+          syncUserLoginId(expectedShortId, user.email || uD.email || "", user.uid, uD.shortId !== expectedShortId ? uD.shortId : "");
         }
 
         unsubscribers.push(onSnapshot(userRef, (snap) => {
@@ -4903,7 +5328,7 @@
       recalculateBookingSummary();
     }
 
-    function clearSubscriptions() { unsubscribers.forEach((fn) => fn && fn()); unsubscribers = []; initialBookingsLoaded = false; knownBookingIds.clear(); attemptedReadSigs.clear(); attemptedStaffBookingSigs.clear(); }
+    function clearSubscriptions() { unsubscribers.forEach((fn) => fn && fn()); unsubscribers = []; initialBookingsLoaded = false; knownBookingIds.clear(); attemptedReadSigs.clear(); attemptedStaffBookingSigs.clear(); syncedLoginIdKeys.clear(); syncedPublicArtistUids.clear(); }
 
     function setupInterfaceForRole(role, userData) {
       document.body.dataset.role = role;
@@ -4933,7 +5358,7 @@
         $("roleBadge").textContent = "Member"; $("bellBtn").style.display = "none"; $("liveAlertBanner").style.display = "none";
         $("welcomeOfferBanner").style.display = "none";
         nav.className = "bottom-nav cust-grid";
-        nav.innerHTML = `<button type="button" class="nav-btn active" data-tab="cust-book"><span class="ico">🏠</span><span>Home</span></button><button type="button" class="nav-btn" data-tab="cust-explore"><span class="ico">🔍</span><span>Explore</span></button><button type="button" class="nav-btn" data-tab="cust-mybookings"><span class="ico">📅</span><span>Bookings</span><span class="nav-dot" id="custBookingDot">0</span></button><button type="button" class="nav-btn" data-tab="cust-help"><span class="ico">👤</span><span>Profile</span></button>`;
+        nav.innerHTML = `<button type="button" class="nav-btn active" data-tab="cust-book"><span class="ico">🏠</span><span>Home</span></button><button type="button" class="nav-btn" data-tab="cust-artists"><span class="ico">💄</span><span>Artists</span></button><button type="button" class="nav-btn" data-tab="cust-explore"><span class="ico">🔍</span><span>Explore</span></button><button type="button" class="nav-btn" data-tab="cust-mybookings"><span class="ico">📅</span><span>Bookings</span><span class="nav-dot" id="custBookingDot">0</span></button><button type="button" class="nav-btn" data-tab="cust-help"><span class="ico">👤</span><span>Profile</span></button>`;
         bindNavEvents(); switchTab("cust-book"); initCustomerDefaults(userData); startCustomerStreams();
       }
       applyStudioConfigToUI(); renderOccasionControls(); checkNotificationBar(); updateStickyBarVisibility();
@@ -4959,6 +5384,7 @@
       if (tabName === "cust-mybookings" && currentRole === "customer") { markCustomerBookingsReadOnce(); renderCustomerBookingsList(); }
       if (tabName === "admin-bookings" && (currentRole === "admin" || currentRole === "artist")) { markStaffBookingsSeen(true); renderAdminBookings(); }
       if (tabName === "artist-earnings") renderArtistWalletAndEarnings();
+      if (tabName === "cust-artists") renderCustomerArtistsUI();
       updateStickyBarVisibility();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -5080,6 +5506,7 @@
           const data = snap.data();
           if (data.status === "cancelled" || data.status === "completed") throw new Error("CLOSED");
           if (data.assignedArtistUid && data.assignedArtistUid !== myUid) throw new Error("ALREADY_TAKEN");
+          if (data.preferredArtistUid && data.preferredArtistUid !== myUid) throw new Error("RESERVED_OTHER");
           const msgs = Array.isArray(data.messages) ? [...data.messages] : [];
           if (!data.assignedArtistUid) msgs.push({ sender: "artist", senderRole: "artist", senderName: myName, text: `Hi! Artist ${myName} has accepted and confirmed your booking.`, at: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) });
           tx.update(bkRef, { status: "confirmed", assignedArtistUid: myUid, assignedArtistName: myName, assignedAt: serverTimestamp(), seenByAdmin: true, unreadForCustomer: true, messages: msgs });
@@ -5091,6 +5518,7 @@
         showToast("✅ Booking accepted! Moved to Booking Confirm.");
       } catch (err) {
         if (err.message === "ALREADY_TAKEN") showToast("⚠️ Already accepted by another artist!");
+        else if (err.message === "RESERVED_OTHER") showToast("⚠️ This booking is requested for another artist.");
         else if (err.message === "CLOSED") showToast("⚠️ Booking is no longer available.");
         else showToast("❌ Could not accept booking.");
       }
@@ -5373,7 +5801,7 @@
         const list = []; let newArrived = null;
         snap.forEach((d) => {
           const item = { id: d.id, ...d.data() }; list.push(item);
-          if (initialBookingsLoaded && !knownBookingIds.has(d.id) && item.status === "pending" && !item.assignedArtistUid) newArrived = item;
+          if (initialBookingsLoaded && !knownBookingIds.has(d.id) && item.status === "pending" && !item.assignedArtistUid && (!item.preferredArtistUid || item.preferredArtistUid === currentUser.uid)) newArrived = item;
           knownBookingIds.add(d.id);
         });
         initialBookingsLoaded = true;
@@ -5473,11 +5901,15 @@
         const pct = getEffectiveArtistCommPct(a), wM = computeArtistWalletMetrics(a.uid, pct);
         const artShortId = formatShortUserId("artist", a.shortId || "", a.uid);
         const wBalText = wM.netWalletBalance > 0 ? `<span style="color:#FF75A0;">−${formatINR(wM.netWalletBalance)} Payable</span>` : wM.netWalletBalance < 0 ? `<span style="color:var(--income);">+${formatINR(Math.abs(wM.netWalletBalance))} Receivable</span>` : `<span style="color:var(--gold-dark);">₹0 Settled</span>`;
-        return `<div class="artist-quick-item" style="flex-direction:column; align-items:stretch; gap:8px;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div style="min-width:0; flex:1;"><strong style="font-size:0.92rem; color:var(--gold-light); display:block; line-height:1.28;">💄 ${escapeHTML(a.name || "Artist")}</strong><span class="mode-tag" style="margin-top:3px; display:inline-block;">${escapeHTML(artShortId)}</span></div><div style="display:flex; align-items:center; gap:5px; flex-shrink:0;"><input type="number" id="moreComm_${escapeHTML(a.uid)}" value="${pct}" min="0" max="100" style="width:58px; padding:7px 4px; font-size:0.82rem; border-radius:10px; text-align:center;" /><button type="button" class="btn-sm btn-gold" style="padding:7px 10px;" data-quick-comm-uid="${escapeHTML(a.uid)}">Save %</button></div></div><div style="font-size:0.74rem; color:var(--text-muted); line-height:1.45; border-top:1px solid rgba(255,255,255,0.06); padding-top:7px;"><div>Wallet: ${wBalText}</div><div style="overflow-wrap:anywhere;">${escapeHTML(a.email)}</div></div><div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="button" class="btn-sm btn-rose-gold" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-view-artist-payout="${escapeHTML(a.uid)}">🏦 Bank / UPI / QR</button><button type="button" class="btn-sm btn-purple" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-select-artist-ledger="${escapeHTML(a.uid)}">📊 View Settlement</button></div></div>`;
+        const pubDoc = publicArtists.find((p) => p.uid === a.uid || p.id === a.uid) || {};
+        const pubStatus = pubDoc.visibleOnHome === false ? "Hidden" : (Number(pubDoc.manualRank) > 0 ? `Rank #${pubDoc.manualRank}` : "Visible");
+        const pCnt = Array.isArray(pubDoc.portfolio) ? pubDoc.portfolio.length : 0;
+        return `<div class="artist-quick-item" style="flex-direction:column; align-items:stretch; gap:8px;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div style="min-width:0; flex:1;"><strong style="font-size:0.92rem; color:var(--gold-light); display:block; line-height:1.28;">💄 ${escapeHTML(a.name || "Artist")}</strong><span class="mode-tag" style="margin-top:3px; display:inline-block;">${escapeHTML(artShortId)}</span> <span class="mode-tag" style="margin-top:3px; display:inline-block;">${pubStatus} • ${pCnt}/6 Pics</span></div><div style="display:flex; align-items:center; gap:5px; flex-shrink:0;"><input type="number" id="moreComm_${escapeHTML(a.uid)}" value="${pct}" min="0" max="100" style="width:58px; padding:7px 4px; font-size:0.82rem; border-radius:10px; text-align:center;" /><button type="button" class="btn-sm btn-gold" style="padding:7px 10px;" data-quick-comm-uid="${escapeHTML(a.uid)}">Save %</button></div></div><div style="font-size:0.74rem; color:var(--text-muted); line-height:1.45; border-top:1px solid rgba(255,255,255,0.06); padding-top:7px;"><div>Wallet: ${wBalText}</div><div style="overflow-wrap:anywhere;">${escapeHTML(a.email)}</div></div><div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="button" class="btn-sm btn-green" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-edit-artist-public="${escapeHTML(a.uid)}">🌟 Public Profile</button><button type="button" class="btn-sm btn-rose-gold" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-view-artist-payout="${escapeHTML(a.uid)}">🏦 Bank / UPI</button><button type="button" class="btn-sm btn-purple" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-select-artist-ledger="${escapeHTML(a.uid)}">📊 Settlement</button></div></div>`;
       }).join("");
       moreBox.querySelectorAll("button[data-quick-comm-uid]").forEach((btn) => btn.addEventListener("click", async () => { const uid = btn.dataset.quickCommUid, pct = Math.min(100, Math.max(0, Number(document.getElementById("moreComm_" + uid)?.value) || 0)); await updateDoc(doc(USERS_COL, uid), { commissionPct: pct }); showToast(`💰 Commission saved as ${pct}%!`); }));
       moreBox.querySelectorAll("button[data-select-artist-ledger]").forEach((btn) => btn.addEventListener("click", () => { const sel = $("adminArtistFilterSelect"); if (sel) { sel.value = btn.dataset.selectArtistLedger; } openMoreSubtab("artists", "payouts"); }));
       moreBox.querySelectorAll("button[data-view-artist-payout]").forEach((btn) => btn.addEventListener("click", () => window.openAdminArtistPayoutModal(btn.dataset.viewArtistPayout)));
+      moreBox.querySelectorAll("button[data-edit-artist-public]").forEach((btn) => btn.addEventListener("click", () => openAdminEditArtistProfileModal(btn.dataset.editArtistPublic)));
     }
 
     $("closeAdmArtPayoutModalBtn")?.addEventListener("click", () => { if ($("adminViewArtistPayoutModal")) $("adminViewArtistPayoutModal").style.display = "none"; });
@@ -5916,11 +6348,16 @@
       btn.textContent = "Submitting...";
       try {
         const custName = currentUserProfile?.name || (currentUser.email || "Customer").split("@")[0];
+        const bkObj = bookings.find((x) => x.id === bkId);
+        const revArtistUid = bkObj?.completedByUid || bkObj?.assignedArtistUid || bkObj?.preferredArtistUid || "";
+        const revArtistName = bkObj?.completedByName || bkObj?.assignedArtistName || bkObj?.preferredArtistName || "";
         const newRef = await addDoc(REVIEWS_COL, {
           bookingId: bkId,
           customerUid: currentUser.uid,
           customerName: custName,
           serviceName: srvName,
+          artistUid: revArtistUid,
+          artistName: revArtistName,
           rating: selectedReviewStars,
           comment,
           status: "approved",
@@ -5929,10 +6366,9 @@
         // Update booking flag best-effort (never fail the review UX if Firestore rules restrict it)
         localReviewedBookingIds.add(bkId);
         saveLocalReviewedIds();
-        const bkObj = bookings.find((x) => x.id === bkId);
         if (bkObj) bkObj.reviewSubmitted = true;
         if (!reviews.some((r) => r.bookingId === bkId && r.customerUid === currentUser.uid)) {
-          reviews.unshift({ id: newRef.id, bookingId: bkId, customerUid: currentUser.uid, customerName: custName, serviceName: srvName, rating: selectedReviewStars, comment, status: "approved" });
+          reviews.unshift({ id: newRef.id, bookingId: bkId, customerUid: currentUser.uid, customerName: custName, serviceName: srvName, artistUid: revArtistUid, artistName: revArtistName, rating: selectedReviewStars, comment, status: "approved" });
         }
         updateDoc(doc(BOOKINGS_COL, bkId), { reviewSubmitted: true }).catch(() => {});
         $("writeReviewModal").style.display = "none";
@@ -6002,7 +6438,7 @@
       unsubscribers.push(onSnapshot(WALLET_PAYMENTS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); walletPayments = list; updateArtistVerifyBadge(); renderAdminUtrVerifications(); renderMoreArtistSearchList(); renderAdminArtistPayoutsDashboard(); renderArtistWalletAndEarnings(); }));
       unsubscribers.push(onSnapshot(TICKETS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); tickets = list; renderAdminTicketsList(); }));
       unsubscribers.push(onSnapshot(REVIEWS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); reviews = list; renderAdminReviewsList(); }));
-      unsubscribers.push(onSnapshot(USERS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); allUsers = list; renderUsersControlList(); renderMoreArtistSearchList(); renderAdminArtistPayoutsDashboard(); populatePdfArtistDropdown(); }));
+      unsubscribers.push(onSnapshot(USERS_COL, (s) => { const list = []; s.forEach((d) => list.push({ id: d.id, ...d.data() })); allUsers = list; syncAllLoginIdsForAdmin(allUsers); syncPublicArtistsForAdmin(allUsers); renderUsersControlList(); renderMoreArtistSearchList(); renderAdminArtistPayoutsDashboard(); populatePdfArtistDropdown(); }));
     }
 
     function updateNotificationBadges(count) {
@@ -6049,6 +6485,11 @@
           await updateDoc(uRef, updates).catch(() => {});
         }
       }
+      if (isArt && currentUser?.uid) {
+        const curArt = publicArtists.find((p) => p.uid === currentUser.uid || p.id === currentUser.uid);
+        const nextComp = (Number(curArt?.completedCount) || 0) + 1;
+        setDoc(doc(ARTISTS_PUBLIC_COL, currentUser.uid), { completedCount: nextComp, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      }
       if (!isArt) showToast(`✅ Booking completed! ${formatINR(studioNetAmt)} added to Studio Income`);
       else if (collectedBy === "artist") showToast(`✅ Completed! Wallet −${formatINR(studioNetAmt)} due to Studio`);
       else showToast(`✅ Completed! Wallet +${formatINR(commAmt)} receivable from Studio`);
@@ -6068,7 +6509,7 @@
       const box = $("adminBookingsList");
       let baseList = bookings;
       if (currentRole === "artist") {
-        baseList = bookings.filter((b) => (!b.assignedArtistUid && b.status === "pending") || b.assignedArtistUid === currentUser.uid);
+        baseList = bookings.filter((b) => isBookingVisibleToArtist(b, currentUser.uid));
       } else if (currentRole === "admin") {
         if (adminBookingSegment === "artist") baseList = bookings.filter((b) => b.completedByRole === "artist" || Boolean(b.assignedArtistUid));
         else if (adminBookingSegment === "studio") baseList = bookings.filter((b) => b.completedByRole !== "artist" && !b.assignedArtistUid);
@@ -6128,6 +6569,9 @@
           commPreviewBadge += `<div style="margin-top:4px;"><span class="status-badge st-pending">💵 Collect Payment from Customer</span></div>`;
         }
 
+        if (b.preferredArtistUid && !b.assignedArtistUid && b.status !== "completed" && b.status !== "cancelled") {
+          commPreviewBadge += `<div style="margin-top:4px;"><span class="status-badge st-completed">${currentRole === "artist" && b.preferredArtistUid === currentUser.uid ? "⭐ Customer Requested YOU" : `⭐ Requested: ${escapeHTML(b.preferredArtistName || "Artist")}`}</span></div>`;
+        }
         if (b.assignedArtistUid && b.status !== "completed") commPreviewBadge += `<div style="margin-top:4px;"><span class="status-badge st-artist">🔒 Assigned to: ${escapeHTML(b.assignedArtistName || "Artist")}</span></div>`;
         if (b.status === "completed" && b.completedByRole === "artist") {
           const gross = Number(b.price) || 0, cAmt = Number(b.artistCommissionAmt) || 0, sNet = Math.max(0, gross - cAmt);
@@ -6142,7 +6586,7 @@
         const showFull = currentRole === "admin" || isAssignedToMe || b.completedByUid === currentUser.uid;
         return `<div class="booking-card ${unreadCls}"><div class="bk-head-row"><div class="bk-head-main"><strong style="font-size:0.98rem;">👤 ${showFull ? escapeHTML(b.customerName) : "New Customer Request"}</strong><div style="font-size:0.84rem; color:var(--gold-light); font-weight:600; margin-top:3px;">💄 ${escapeHTML(b.serviceName)} — Bill: ${formatINR(b.price)}</div>${commPreviewBadge}</div><span class="status-badge ${st.cls}">${st.text}</span></div><div class="bk-meta-row">${showFull ? `<span>📞 <a href="tel:${escapeHTML(b.customerPhone)}" style="color:var(--gold-light); font-weight:600; text-decoration:none;">${escapeHTML(b.customerPhone)}</a></span>` : `<span>🔒 Contact unlocked after Accept</span>`}<span>📅 ${escapeHTML(b.date)}</span><span>⏰ ${escapeHTML(formatTime12h(b.time))}</span></div>${b.venueAddress && showFull ? `<div style="font-size:0.8rem; color:var(--gold-dark); margin-top:3px;">🏠 Venue: ${escapeHTML(b.venueAddress)}</div>` : ""}${b.addonsText ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">➕ Add-ons: ${escapeHTML(b.addonsText)}</div>` : ""}${b.note ? `<div style="font-size:0.82rem; margin-top:4px;">📝 ${escapeHTML(b.note)}</div>` : ""}${showFull ? `<div class="bk-chat-box"><div style="font-size:0.74rem; font-weight:700; color:var(--gold-dark); margin-bottom:5px;">💬 Slot &amp; Time Chat:</div><div class="bk-chat-list">${msgs.length ? msgs.map((m) => `<div class="chat-bubble ${getChatBubbleClass(m)}"><strong>${escapeHTML(getChatSenderTag(m))}:</strong> ${escapeHTML(m.text)}<span style="font-size:0.65rem; opacity:0.7; display:block;">${escapeHTML(m.at || "")}</span></div>`).join("") : `<div style="font-size:0.75rem; color:var(--text-muted);">No messages yet.</div>`}</div><div style="display:flex; gap:6px;"><input type="text" id="admChat_${escapeHTML(b.id)}" placeholder="Reply to customer..." style="padding:8px 10px; font-size:0.82rem;" /><button type="button" class="btn-sm btn-gold" data-send-chat="${escapeHTML(b.id)}">Send</button></div></div>` : ""}<div class="booking-actions">${
           currentRole === "artist" && isUnassignedOpen
-            ? `<button type="button" class="btn-sm btn-green" data-accept-atomic="${escapeHTML(b.id)}" style="flex:1; padding:10px;">✅ Accept &amp; Lock Booking</button>`
+            ? `<button type="button" class="btn-sm btn-green" data-accept-atomic="${escapeHTML(b.id)}" style="flex:1; padding:10px;">✅ Accept &amp; Lock Booking</button>${b.preferredArtistUid === currentUser.uid ? `<button type="button" class="btn-sm btn-purple" data-pass-pref="${escapeHTML(b.id)}" style="padding:10px;">↩️ Pass</button>` : ""}`
             : `${b.status === "payment_processing" && currentRole === "admin"
                 ? `<button type="button" class="btn-sm btn-green" data-verify-pay="${escapeHTML(b.id)}">✅ Verify &amp; Confirm Payment</button><button type="button" class="btn-sm btn-red" data-reject-pay="${escapeHTML(b.id)}">❌ Reject Payment</button>`
                 : `<button type="button" class="btn-sm btn-gold" data-mod-bk="${escapeHTML(b.id)}">✏️ Modify &amp; Confirm</button>
@@ -6166,6 +6610,11 @@
         showToast("❌ Payment rejected & booking cancelled");
       }));
       box.querySelectorAll("button[data-accept-atomic]").forEach((btn) => btn.addEventListener("click", () => acceptBookingAtomically(btn.dataset.acceptAtomic)));
+      box.querySelectorAll("button[data-pass-pref]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!confirm("Pass this request to other available artists?")) return;
+        await updateDoc(doc(BOOKINGS_COL, btn.dataset.passPref), { preferredArtistUid: "", preferredArtistName: "", seenByAdmin: false }).catch(() => {});
+        showToast("↩️ Passed to other available artists");
+      }));
       box.querySelectorAll("button[data-release-bk]").forEach((btn) => btn.addEventListener("click", () => releaseBookingAssignment(btn.dataset.releaseBk)));
       box.querySelectorAll("button[data-send-chat]").forEach((btn) => btn.addEventListener("click", async () => {
         const id = btn.dataset.sendChat, inp = document.getElementById("admChat_" + id), txt = inp ? inp.value.trim() : "", bk = bookings.find((x) => x.id === id);
@@ -6308,12 +6757,24 @@
       const uid = $("editCustUid").value; if (!uid) return;
       const payload = { name: $("editCustName").value.trim(), email: $("editCustEmail").value.trim(), phone: $("editCustPhone").value.trim(), adminVerified: $("editCustVerified").checked };
       if (allUsers.find((x) => x.uid === uid)?.role === "artist") payload.commissionPct = Math.min(100, Math.max(0, Number($("editArtistCommInput").value) || 0));
-      await updateDoc(doc(USERS_COL, uid), payload); $("editCustomerModal").style.display = "none"; showToast("✅ User updated!");
+      const prevUser = allUsers.find((x) => x.uid === uid);
+      await updateDoc(doc(USERS_COL, uid), payload);
+      if (prevUser) {
+        const effRole = uid === superAdminUid || prevUser.role === "admin" ? "admin" : prevUser.role === "artist" ? "artist" : "customer";
+        syncUserLoginId(formatShortUserId(effRole, prevUser.shortId || "", uid), payload.email || prevUser.email || "", uid);
+      }
+      $("editCustomerModal").style.display = "none"; showToast("✅ User updated!");
     });
     $("bulkDeleteUsersBtn")?.addEventListener("click", async () => {
       const checked = Array.from(document.querySelectorAll(".user-select-cb:checked")); if (!checked.length) return;
       if (!confirm(`Delete ${checked.length} accounts?`)) return;
-      const batch = writeBatch(db); checked.forEach((cb) => batch.delete(doc(USERS_COL, cb.value))); await batch.commit();
+      const batch = writeBatch(db);
+      checked.forEach((cb) => {
+        const du = allUsers.find((x) => x.uid === cb.value);
+        if (du?.shortId) batch.delete(doc(LOGIN_IDS_COL, String(du.shortId).toUpperCase()));
+        batch.delete(doc(USERS_COL, cb.value));
+      });
+      await batch.commit();
       if ($("selectAllUsersCb")) $("selectAllUsersCb").checked = false; updateBulkDeleteUI(); showToast(`🗑 Deleted ${checked.length} accounts!`);
       window.open("https://console.firebase.google.com/project/surika-s-glam-up/authentication/users", "_blank");
     });
@@ -6354,10 +6815,21 @@
         const payload = { role: newRole, shortId: nextShortId };
         if (newRole === "artist") payload.commissionPct = studioConfig.defaultArtistComm ?? 40;
         if (!confirm(`Change role to ${newRole} (ID: ${nextShortId})?`)) return;
-        await updateDoc(doc(USERS_COL, uid), payload); showToast(`✅ Role updated to ${newRole} (${nextShortId})`);
+        await updateDoc(doc(USERS_COL, uid), payload);
+        if (targetUser) {
+          syncUserLoginId(nextShortId, targetUser.email || "", uid, targetUser.shortId || "");
+          if (newRole === "artist") {
+            setDoc(doc(ARTISTS_PUBLIC_COL, uid), { uid, shortId: nextShortId, name: targetUser.name || "Artist", visibleOnHome: true, available: true, allowArtistEdit: true, manualRank: 0, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+          } else if (targetUser.role === "artist") {
+            updateDoc(doc(ARTISTS_PUBLIC_COL, uid), { visibleOnHome: false, updatedAt: serverTimestamp() }).catch(() => {});
+          }
+        }
+        showToast(`✅ Role updated to ${newRole} (${nextShortId})`);
       }));
       box.querySelectorAll("button[data-del-uid]").forEach((btn) => btn.addEventListener("click", async () => {
         if (!confirm(`Delete account for ${btn.dataset.delEmail}?`)) return;
+        const delUser = allUsers.find((x) => x.uid === btn.dataset.delUid);
+        if (delUser?.shortId) await deleteDoc(doc(LOGIN_IDS_COL, String(delUser.shortId).toUpperCase())).catch(() => {});
         await deleteDoc(doc(USERS_COL, btn.dataset.delUid)); showToast("🗑 User deleted!");
         window.open("https://console.firebase.google.com/project/surika-s-glam-up/authentication/users", "_blank");
       }));
@@ -6530,12 +7002,15 @@
           venueType: selectedVenueType, venueAddress, paymentMode: selectedCustPayMode, paymentStatus, paymentUtr,
           coinsUsed, date, time, note, messages: [],
           status: selectedCustPayMode === "studio_qr" ? "payment_processing" : "pending",
+          preferredArtistUid: selectedPreferredArtist?.uid || "",
+          preferredArtistName: selectedPreferredArtist?.name || "",
           assignedArtistUid: "", assignedArtistName: "", reviewSubmitted: false,
           seenByAdmin: false, unreadForCustomer: false, createdAt: serverTimestamp()
         });
         const userUpdate = { name: customerName, phone: customerPhone }; if (coinsUsed > 0) userUpdate.coins = Math.max(0, availCoins - coinsUsed);
         await updateDoc(doc(USERS_COL, currentUser.uid), userUpdate).catch(() => {});
         selectedAddons.clear(); renderAddonsGrid(); $("bkNote").value = ""; if ($("custPaymentUtrInput")) $("custPaymentUtrInput").value = "";
+        selectedPreferredArtist = null; updatePreferredArtistBoxUI();
         showToast(selectedCustPayMode === "studio_qr" ? "Booking submitted — verifying payment" : "Booking request sent successfully");
         switchTab("cust-mybookings");
       } catch (err) { showToast("Booking failed. Please try again."); } finally { btn.disabled = false; }
@@ -6576,6 +7051,7 @@
         const isUnread = isBookingUnreadForCust(b);
         const alreadyReviewed = hasBookingReview(b);
         const curIdx = stepsOrder.indexOf(b.status), msgs = Array.isArray(b.messages) ? [...b.messages] : [];
+        const artInfoLine = (b.assignedArtistName || b.preferredArtistName) ? `<div style="font-size:0.76rem; color:var(--gold-light); margin-top:3px;">💄 ${b.assignedArtistName ? `Artist: <strong>${escapeHTML(b.assignedArtistName)}</strong>` : `Requested Artist: <strong>${escapeHTML(b.preferredArtistName)}</strong>`}</div>` : "";
         const payInfoLine = b.paymentStatus === "paid_to_studio" ? `<div style="font-size:0.76rem; color:var(--income); margin-top:4px;">Payment verified (Paid to Surika's Glam Up)</div>` : b.paymentMode === "studio_qr" ? `<div style="font-size:0.76rem; color:var(--gold-light); margin-top:4px;">Payment verifying • UTR: <strong>${escapeHTML(b.paymentUtr || "-")}</strong></div>` : `<div style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">Payment: Pay after service</div>`;
         const stepsHTML = isCancelled ? `<div style="color:#FF75A0; font-size:0.82rem; font-weight:600; margin-top:8px;">This booking has been cancelled.</div>` : `<div class="timeline-box">${[
           { key: "confirmed", title: "Confirmed", sub: isPayProc ? "Verifying your UTR payment" : b.status === "pending" ? "Waiting for studio confirmation" : "Your appointment slot is confirmed" },
@@ -6586,7 +7062,7 @@
         ].map((st, idx) => `<div class="tl-step ${curIdx >= idx ? "done" : ""} ${curIdx === idx ? "current" : ""}"><div class="tl-dot">${curIdx >= idx ? "✓" : idx + 1}</div><div><div class="tl-title">${st.title}</div><div class="tl-sub">${st.sub}</div></div></div>`).join("")}</div>`;
         const reviewActionHtml = (isCompleted && !alreadyReviewed) ? `<button type="button" class="btn-sm btn-rose-gold" style="width:100%; margin-top:10px; padding:10px;" data-open-review="${escapeHTML(b.id)}" data-rev-srv="${escapeHTML(b.serviceName)}">Rate &amp; Write a Review</button>` : (isCompleted && alreadyReviewed) ? `<div style="font-size:0.76rem; color:var(--income); font-weight:600; margin-top:8px; text-align:center;">✅ Thank you for sharing your review.</div>` : "";
         const chatBoxHtml = isCancelled ? "" : `<div class="bk-chat-box"><div style="font-size:0.74rem; font-weight:600; color:var(--gold-light); margin-bottom:5px;">Studio Chat</div><div class="bk-chat-list">${msgs.length ? msgs.map((m) => `<div class="chat-bubble ${getChatBubbleClass(m)}"><strong>${escapeHTML(getChatSenderTag(m))}:</strong> ${escapeHTML(m.text)}<span style="font-size:0.65rem; opacity:0.7; display:block;">${escapeHTML(m.at || "")}</span></div>`).join("") : `<div style="font-size:0.75rem; color:var(--text-muted);">Have a question about timing or your look? Message us below.</div>`}</div><div style="display:flex; gap:6px;"><input type="text" id="custChat_${escapeHTML(b.id)}" placeholder="Write a message..." style="padding:8px 10px; font-size:0.82rem;" /><button type="button" class="btn-sm btn-gold" data-cust-chat="${escapeHTML(b.id)}">Send</button></div></div>`;
-        return `<div class="booking-card ${isUnread ? "unread" : ""}"><div class="bk-head-row"><div class="bk-head-main"><strong style="font-size:0.98rem;">${escapeHTML(b.serviceName)}</strong><div style="color:var(--gold-light); font-weight:700; font-size:0.95rem; margin-top:2px;">${formatINR(b.price)}</div></div><span class="status-badge ${isCancelled ? "st-cancelled" : isCompleted ? "st-completed" : isPayProc ? "st-pending" : "st-confirmed"}">${escapeHTML(String(b.status || "pending").replace(/_/g, " ").toUpperCase())}</span></div><div class="bk-meta-row"><span>${escapeHTML(b.date)}</span><span>• Ready by ${escapeHTML(formatTime12h(b.time))}</span></div>${b.venueAddress ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">${escapeHTML(b.venueAddress)}</div>` : ""}${b.addonsText ? `<div style="font-size:0.76rem; color:var(--gold-light); margin-top:3px;">Add-ons: ${escapeHTML(b.addonsText)}</div>` : ""}${payInfoLine}${stepsHTML}${reviewActionHtml}${chatBoxHtml}</div>`;
+        return `<div class="booking-card ${isUnread ? "unread" : ""}"><div class="bk-head-row"><div class="bk-head-main"><strong style="font-size:0.98rem;">${escapeHTML(b.serviceName)}</strong><div style="color:var(--gold-light); font-weight:700; font-size:0.95rem; margin-top:2px;">${formatINR(b.price)}</div></div><span class="status-badge ${isCancelled ? "st-cancelled" : isCompleted ? "st-completed" : isPayProc ? "st-pending" : "st-confirmed"}">${escapeHTML(String(b.status || "pending").replace(/_/g, " ").toUpperCase())}</span></div><div class="bk-meta-row"><span>${escapeHTML(b.date)}</span><span>• Ready by ${escapeHTML(formatTime12h(b.time))}</span></div>${b.venueAddress ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">${escapeHTML(b.venueAddress)}</div>` : ""}${b.addonsText ? `<div style="font-size:0.76rem; color:var(--gold-light); margin-top:3px;">Add-ons: ${escapeHTML(b.addonsText)}</div>` : ""}${artInfoLine}${payInfoLine}${stepsHTML}${reviewActionHtml}${chatBoxHtml}</div>`;
       }).join("");
       box.querySelectorAll("button[data-open-review]").forEach((btn) => btn.addEventListener("click", () => { $("revBkId").value = btn.dataset.openReview; $("revServiceName").value = btn.dataset.revSrv; $("revServiceLabel").textContent = btn.dataset.revSrv; selectedReviewStars = 5; document.querySelectorAll("#starPicker .star-pick-btn").forEach((b) => b.classList.add("active")); $("writeReviewModal").style.display = "flex"; }));
       box.querySelectorAll("button[data-cust-chat]").forEach((btn) => btn.addEventListener("click", async () => {
@@ -6810,7 +7286,410 @@
       updateStickyBarVisibility();
     }, { passive: true });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=34").then((r) => r.update()).catch(() => {}));
+    // ================= ARTISTS SHOWCASE, PORTFOLIO & DIRECT BOOKING (UI v36) =================
+    function compressShowcaseImage(file, maxDim = 560, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve("");
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function syncPublicArtistsForAdmin(usersList) {
+      if (currentRole !== "admin" || !Array.isArray(usersList)) return;
+      usersList.forEach((u) => {
+        if (!u || u.role !== "artist" || !u.uid) return;
+        if (syncedPublicArtistUids.has(u.uid)) return;
+        const exists = publicArtists.some((p) => p.uid === u.uid || p.id === u.uid);
+        if (exists) { syncedPublicArtistUids.add(u.uid); return; }
+        syncedPublicArtistUids.add(u.uid);
+        const sid = formatShortUserId("artist", u.shortId || "", u.uid);
+        setDoc(doc(ARTISTS_PUBLIC_COL, u.uid), {
+          uid: u.uid,
+          shortId: sid,
+          name: u.name || (u.email || "Artist").split("@")[0],
+          photo: "",
+          specialty: "Bridal & Party Makeup",
+          experienceYears: 0,
+          location: "Rajajipuram, Lucknow",
+          bio: "",
+          portfolio: [],
+          visibleOnHome: true,
+          available: true,
+          allowArtistEdit: true,
+          manualRank: 0,
+          completedCount: 0,
+          updatedAt: serverTimestamp()
+        }, { merge: true }).catch(() => { syncedPublicArtistUids.delete(u.uid); });
+      });
+    }
+
+    function computeArtistStats(artistDoc) {
+      const uid = artistDoc.uid || artistDoc.id;
+      const artRevs = reviews.filter((r) => r.status === "approved" && r.artistUid === uid);
+      const revCount = artRevs.length || Number(artistDoc.reviewCount) || 0;
+      const avgRating = artRevs.length
+        ? (artRevs.reduce((s, r) => s + (Number(r.rating) || 5), 0) / artRevs.length)
+        : (Number(artistDoc.avgRating) || 0);
+      const completed = Number(artistDoc.completedCount) || 0;
+      return { artRevs, revCount, avgRating, completed };
+    }
+
+    function computeRankedPublicArtists(includeHidden = false) {
+      return publicArtists
+        .filter((a) => includeHidden || a.visibleOnHome !== false)
+        .map((a) => ({ ...a, uid: a.uid || a.id, _stats: computeArtistStats(a) }))
+        .sort((a, b) => {
+          const ra = Number(a.manualRank) > 0 ? Number(a.manualRank) : 9999;
+          const rb = Number(b.manualRank) > 0 ? Number(b.manualRank) : 9999;
+          if (ra !== rb) return ra - rb;
+          if (b._stats.avgRating !== a._stats.avgRating) return b._stats.avgRating - a._stats.avgRating;
+          if (b._stats.revCount !== a._stats.revCount) return b._stats.revCount - a._stats.revCount;
+          if (b._stats.completed !== a._stats.completed) return b._stats.completed - a._stats.completed;
+          return String(a.name || "").localeCompare(String(b.name || ""));
+        });
+    }
+
+    function renderArtistAvatarHTML(a, cls = "") {
+      return `<div class="artist-avatar ${cls}">${a?.photo ? `<img src="${a.photo}" alt="${escapeHTML(a.name || "Artist")}" loading="lazy" />` : `💄`}</div>`;
+    }
+
+    function updatePreferredArtistBoxUI() {
+      const box = $("prefArtistBox"), av = $("prefArtistAvatar"), nm = $("prefArtistName"), sub = $("prefArtistSub"), clr = $("clearPrefArtistBtn");
+      if (!box || !av || !nm || !sub || !clr) return;
+      if (!selectedPreferredArtist) {
+        box.classList.add("any");
+        av.innerHTML = "✨";
+        nm.textContent = "Any Available Artist";
+        sub.textContent = "Fastest confirmation • Or choose your favorite";
+        clr.style.display = "none";
+      } else {
+        box.classList.remove("any");
+        av.innerHTML = selectedPreferredArtist.photo ? `<img src="${selectedPreferredArtist.photo}" alt="${escapeHTML(selectedPreferredArtist.name)}" />` : "💄";
+        nm.textContent = selectedPreferredArtist.name;
+        sub.textContent = "Direct request sent to your chosen artist";
+        clr.style.display = "inline-block";
+      }
+    }
+
+    window.openPortfolioLightbox = function (imgSrc, caption = "") {
+      const m = $("portfolioLightboxModal"), im = $("lightboxImg"), cap = $("lightboxCaption");
+      if (!m || !im) return;
+      im.src = imgSrc;
+      if (cap) cap.textContent = caption || "";
+      m.style.display = "flex";
+    };
+    $("closeLightboxBtn")?.addEventListener("click", () => { if ($("portfolioLightboxModal")) $("portfolioLightboxModal").style.display = "none"; });
+    $("portfolioLightboxModal")?.addEventListener("click", (e) => { if (e.target.id === "portfolioLightboxModal") $("portfolioLightboxModal").style.display = "none"; });
+
+    function selectArtistForBooking(artistObj) {
+      if (!artistObj) return;
+      selectedPreferredArtist = { uid: artistObj.uid || artistObj.id, name: artistObj.name || "Artist", photo: artistObj.photo || "" };
+      updatePreferredArtistBoxUI();
+      if ($("artistProfileModal")) $("artistProfileModal").style.display = "none";
+      switchTab("cust-book");
+      setTimeout(() => $("bookingFormCard")?.scrollIntoView({ behavior: "smooth" }), 120);
+      showToast(`💄 ${selectedPreferredArtist.name} selected for booking!`);
+    }
+
+    window.openArtistProfileModal = function (artistUid) {
+      const modal = $("artistProfileModal"), body = $("artistProfileModalBody");
+      if (!modal || !body) return;
+      const a = computeRankedPublicArtists(true).find((x) => x.uid === artistUid);
+      if (!a) return;
+      viewingArtistUid = artistUid;
+      const rankIdx = computeRankedPublicArtists(false).findIndex((x) => x.uid === artistUid);
+      const isAvail = a.available !== false;
+      const st = a._stats;
+      const ratingTxt = st.revCount > 0 ? `★ ${st.avgRating.toFixed(1)} (${st.revCount} Reviews)` : "New Rising Artist";
+      const portfolio = Array.isArray(a.portfolio) ? a.portfolio : [];
+      const revs = st.artRevs;
+      body.innerHTML = `
+        <div style="display:flex; gap:14px; align-items:center; margin-bottom:14px;">
+          ${renderArtistAvatarHTML(a, "lg")}
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+              ${rankIdx >= 0 ? `<span class="artist-rank-pill">#${rankIdx + 1} Ranked</span>` : ""}
+              <span class="artist-avail-pill ${isAvail ? "on" : "off"}">${isAvail ? "● Available" : "● Busy"}</span>
+            </div>
+            <h2 style="margin:0; font-size:1.35rem; color:var(--gold-light); line-height:1.15;">${escapeHTML(a.name || "Artist")}</h2>
+            <div style="font-size:0.78rem; color:var(--text); margin-top:3px;">${escapeHTML(a.specialty || "Bridal & Party Makeup")}</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:3px;">
+              ${ratingTxt}${Number(a.experienceYears) > 0 ? ` • ${Number(a.experienceYears)} Yrs Exp` : ""}${st.completed > 0 ? ` • ${st.completed} Jobs` : ""}
+            </div>
+            ${a.location ? `<div style="font-size:0.7rem; color:var(--gold-light); margin-top:2px;">📍 ${escapeHTML(a.location)}</div>` : ""}
+          </div>
+        </div>
+        ${a.bio ? `<div style="background:rgba(255,255,255,0.035); border:1px solid var(--border); border-radius:14px; padding:11px 13px; font-size:0.8rem; color:var(--text-muted); line-height:1.55; margin-bottom:13px;"><strong style="color:var(--gold-light); display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">About &amp; Working Style</strong>${escapeHTML(a.bio)}</div>` : ""}
+        <div style="margin-bottom:14px;">
+          <strong style="font-size:0.86rem; color:var(--gold-light);">📸 Work Portfolio (${portfolio.length})</strong>
+          ${portfolio.length ? `<div class="artist-portfolio-grid">${portfolio.map((p) => `<div class="artist-portfolio-item"><img src="${p.image}" alt="${escapeHTML(p.caption || a.name || "Look")}" data-lb-src="${p.image}" data-lb-cap="${escapeHTML(`${p.tag ? p.tag + " • " : ""}${p.caption || ""}`)}" /><div class="artist-portfolio-cap">${escapeHTML(p.caption || p.tag || "Signature Look")}</div></div>`).join("")}</div>` : `<div class="empty-state" style="padding:12px;">Work photos coming soon.</div>`}
+        </div>
+        <div style="margin-bottom:14px;">
+          <strong style="font-size:0.86rem; color:var(--gold-light);">⭐ Client Reviews (${revs.length})</strong>
+          ${revs.length ? revs.slice(0, 8).map((r) => `<div class="review-card" style="margin-top:8px;"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:0.82rem; color:#FFF;">${escapeHTML(r.customerName || "Client")}</strong><span class="review-stars">${"★".repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</span></div><div style="font-size:0.7rem; color:var(--gold-dark); margin:2px 0;">${escapeHTML(r.serviceName || "Beauty Service")}</div>${r.comment ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">"${escapeHTML(r.comment)}"</div>` : ""}</div>`).join("") : `<div class="empty-state" style="padding:12px;">No artist-specific reviews yet.</div>`}
+        </div>
+        <button type="button" class="btn-primary" id="modalBookWithArtistBtn">${isAvail ? `💄 Book with ${escapeHTML(a.name || "Artist")}` : `Request ${escapeHTML(a.name || "Artist")}`}</button>
+      `;
+      body.querySelectorAll("img[data-lb-src]").forEach((im) => im.addEventListener("click", () => window.openPortfolioLightbox(im.dataset.lbSrc, im.dataset.lbCap)));
+      $("modalBookWithArtistBtn")?.addEventListener("click", () => selectArtistForBooking(a));
+      modal.style.display = "flex";
+    };
+    $("closeArtistProfileModalBtn")?.addEventListener("click", () => { viewingArtistUid = ""; $("artistProfileModal").style.display = "none"; });
+    $("artistProfileModal")?.addEventListener("click", (e) => { if (e.target.id === "artistProfileModal") { viewingArtistUid = ""; $("artistProfileModal").style.display = "none"; } });
+
+    function renderCustomerArtistsUI() {
+      const ranked = computeRankedPublicArtists(false);
+      // 1. Home horizontal top-ranked slider
+      const homeSec = $("homeTopArtistsSection"), homeSlider = $("homeTopArtistsSlider");
+      if (homeSec && homeSlider) {
+        if (!ranked.length) { homeSec.style.display = "none"; }
+        else {
+          homeSec.style.display = "block";
+          homeSlider.innerHTML = ranked.slice(0, 8).map((a, idx) => {
+            const st = a._stats;
+            const rateTxt = st.revCount > 0 ? `★ ${st.avgRating.toFixed(1)} (${st.revCount})` : "★ New";
+            return `<div class="artist-mini-card" data-open-artist="${escapeHTML(a.uid)}"><span class="rank-badge">#${idx + 1}</span>${renderArtistAvatarHTML(a)}<div class="artist-mini-name">${escapeHTML(a.name || "Artist")}</div><div class="artist-mini-spec">${escapeHTML(a.specialty || "Makeup Artist")}</div><div class="artist-mini-rate">${rateTxt}</div></div>`;
+          }).join("");
+          homeSlider.querySelectorAll("[data-open-artist]").forEach((el) => el.addEventListener("click", () => window.openArtistProfileModal(el.dataset.openArtist)));
+        }
+      }
+      // 2. Full Artists tab list
+      const listBox = $("customerArtistsList");
+      if (!listBox) return;
+      const q = ($("custArtistSearch")?.value || "").trim().toLowerCase();
+      const filtered = ranked.filter((a, idx) => {
+        const spec = String(a.specialty || "").toLowerCase(), bio = String(a.bio || "").toLowerCase(), nm = String(a.name || "").toLowerCase();
+        if (q && !(nm.includes(q) || spec.includes(q) || bio.includes(q))) return false;
+        if (selectedArtistFilter === "Top Rated") return a._stats.avgRating >= 4 || Number(a.manualRank) > 0 || idx < 3;
+        if (selectedArtistFilter === "Available") return a.available !== false;
+        if (selectedArtistFilter === "Bridal") return spec.includes("bridal") || bio.includes("bridal") || (a.portfolio || []).some((p) => String(p.tag || "").toLowerCase() === "bridal");
+        if (selectedArtistFilter === "Party") return spec.includes("party") || spec.includes("glam") || (a.portfolio || []).some((p) => ["party", "glam"].includes(String(p.tag || "").toLowerCase()));
+        return true;
+      });
+      if (!filtered.length) { listBox.innerHTML = `<div class="empty-state">No artists match this filter right now.</div>`; return; }
+      listBox.innerHTML = filtered.map((a) => {
+        const rankIdx = ranked.findIndex((x) => x.uid === a.uid);
+        const st = a._stats, isAvail = a.available !== false;
+        const port = Array.isArray(a.portfolio) ? a.portfolio.slice(0, 4) : [];
+        return `<div class="artist-card">
+          <div class="artist-card-top">
+            ${renderArtistAvatarHTML(a)}
+            <div class="artist-card-info">
+              <div class="artist-card-name-row">
+                <span class="artist-card-name">${escapeHTML(a.name || "Artist")}</span>
+                <span class="artist-rank-pill">#${rankIdx + 1}</span>
+                <span class="artist-avail-pill ${isAvail ? "on" : "off"}">${isAvail ? "Available" : "Busy"}</span>
+              </div>
+              <div class="artist-card-spec">${escapeHTML(a.specialty || "Bridal & Party Makeup")}</div>
+              <div class="artist-card-meta">
+                <span>${st.revCount > 0 ? `★ ${st.avgRating.toFixed(1)} (${st.revCount})` : "★ New"}</span>
+                ${Number(a.experienceYears) > 0 ? `<span>${Number(a.experienceYears)} Yrs Exp</span>` : ""}
+                ${st.completed > 0 ? `<span>${st.completed} Done</span>` : ""}
+                ${a.location ? `<span>📍 ${escapeHTML(a.location)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          ${port.length ? `<div class="artist-thumb-strip">${port.map((p) => `<img src="${p.image}" alt="${escapeHTML(p.caption || a.name || "Look")}" data-lb-src="${p.image}" data-lb-cap="${escapeHTML(p.caption || p.tag || "")}" loading="lazy" />`).join("")}</div>` : ""}
+          <div class="artist-card-actions">
+            <button type="button" class="btn-sm btn-purple" data-view-art="${escapeHTML(a.uid)}" style="padding:9px 8px;">👁 View Profile</button>
+            <button type="button" class="btn-sm btn-rose-gold" data-book-art="${escapeHTML(a.uid)}" style="padding:9px 8px;">💄 Book Artist</button>
+          </div>
+        </div>`;
+      }).join("");
+      listBox.querySelectorAll("[data-view-art]").forEach((btn) => btn.addEventListener("click", () => window.openArtistProfileModal(btn.dataset.viewArt)));
+      listBox.querySelectorAll("[data-book-art]").forEach((btn) => btn.addEventListener("click", () => selectArtistForBooking(ranked.find((x) => x.uid === btn.dataset.bookArt))));
+      listBox.querySelectorAll("img[data-lb-src]").forEach((im) => im.addEventListener("click", () => window.openPortfolioLightbox(im.dataset.lbSrc, im.dataset.lbCap)));
+    }
+
+    $("homeSeeAllArtistsBtn")?.addEventListener("click", () => switchTab("cust-artists"));
+    $("choosePrefArtistBtn")?.addEventListener("click", () => switchTab("cust-artists"));
+    $("clearPrefArtistBtn")?.addEventListener("click", () => { selectedPreferredArtist = null; updatePreferredArtistBoxUI(); showToast("Switched to Any Available Artist"); });
+    $("custArtistSearch")?.addEventListener("input", renderCustomerArtistsUI);
+    document.querySelectorAll("#custArtistFilterChips .f-chip").forEach((btn) => btn.addEventListener("click", () => {
+      selectedArtistFilter = btn.dataset.artFilter;
+      document.querySelectorAll("#custArtistFilterChips .f-chip").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCustomerArtistsUI();
+    }));
+
+    // ---- Artist Self Showcase Editor ----
+    function renderEditablePortfolioGrid(gridId, countId, list, onDelete, locked = false) {
+      const grid = $(gridId), cnt = $(countId);
+      if (cnt) cnt.textContent = String(list.length);
+      if (!grid) return;
+      if (!list.length) { grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1; padding:10px;">No portfolio photos uploaded yet.</div>`; return; }
+      grid.innerHTML = list.map((p, idx) => `<div class="artist-portfolio-item"><img src="${p.image}" alt="${escapeHTML(p.caption || "Work")}" data-lb-src="${p.image}" data-lb-cap="${escapeHTML(p.caption || p.tag || "")}" />${!locked ? `<button type="button" class="artist-portfolio-del" data-del-idx="${idx}" title="Delete">✕</button>` : ""}<div class="artist-portfolio-cap">${escapeHTML(p.tag ? `${p.tag} • ` : "")}${escapeHTML(p.caption || "Look")}</div></div>`).join("");
+      grid.querySelectorAll("img[data-lb-src]").forEach((im) => im.addEventListener("click", () => window.openPortfolioLightbox(im.dataset.lbSrc, im.dataset.lbCap)));
+      if (!locked) grid.querySelectorAll("button[data-del-idx]").forEach((btn) => btn.addEventListener("click", () => onDelete(Number(btn.dataset.delIdx))));
+    }
+
+    function populateArtistSelfShowcaseUI() {
+      if (currentRole !== "artist" || !currentUser) return;
+      const docData = publicArtists.find((p) => p.uid === currentUser.uid || p.id === currentUser.uid) || {};
+      const locked = docData.allowArtistEdit === false;
+      if ($("artShowcaseStatusBadge")) {
+        $("artShowcaseStatusBadge").textContent = docData.visibleOnHome === false ? "Hidden" : locked ? "Locked" : "Live";
+        $("artShowcaseStatusBadge").className = `acc-badge ${docData.visibleOnHome === false || locked ? "warn" : "ok"}`;
+      }
+      if ($("artShowcaseLockedNotice")) $("artShowcaseLockedNotice").style.display = locked ? "block" : "none";
+      if ($("artSelfDisplayName") && document.activeElement !== $("artSelfDisplayName")) $("artSelfDisplayName").value = docData.name || currentUserProfile?.name || "";
+      if ($("artSelfSpecialty") && document.activeElement !== $("artSelfSpecialty")) $("artSelfSpecialty").value = docData.specialty || "";
+      if ($("artSelfExp") && document.activeElement !== $("artSelfExp")) $("artSelfExp").value = docData.experienceYears ?? "";
+      if ($("artSelfLocation") && document.activeElement !== $("artSelfLocation")) $("artSelfLocation").value = docData.location || "";
+      if ($("artSelfBio") && document.activeElement !== $("artSelfBio")) $("artSelfBio").value = docData.bio || "";
+      if ($("artSelfAvailableCb")) $("artSelfAvailableCb").checked = docData.available !== false;
+      artistSelfPhotoB64 = docData.photo || "";
+      if ($("artSelfPhotoPreview")) $("artSelfPhotoPreview").innerHTML = artistSelfPhotoB64 ? `<img src="${artistSelfPhotoB64}" alt="Profile" />` : "💄";
+      artistSelfPortfolio = Array.isArray(docData.portfolio) ? [...docData.portfolio] : [];
+      ["artSelfPhotoInput", "artSelfDisplayName", "artSelfSpecialty", "artSelfExp", "artSelfLocation", "artSelfBio", "artSelfAvailableCb", "saveArtSelfShowcaseBtn", "artSelfPortUploadInput"].forEach((id) => {
+        if ($(id)) $(id).disabled = locked;
+      });
+      renderEditablePortfolioGrid("artSelfPortfolioGrid", "artSelfPortCount", artistSelfPortfolio, async (idx) => {
+        if (locked || !confirm("Delete this work photo?")) return;
+        artistSelfPortfolio.splice(idx, 1);
+        await setDoc(doc(ARTISTS_PUBLIC_COL, currentUser.uid), { portfolio: artistSelfPortfolio, updatedAt: serverTimestamp() }, { merge: true });
+        showToast("🗑 Photo removed");
+      }, locked);
+    }
+
+    $("artSelfPhotoInput")?.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      artistSelfPhotoB64 = await compressShowcaseImage(f, 360, 0.78);
+      if (artistSelfPhotoB64 && $("artSelfPhotoPreview")) $("artSelfPhotoPreview").innerHTML = `<img src="${artistSelfPhotoB64}" alt="Profile" />`;
+    });
+
+    $("artistSelfShowcaseForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault(); if (!currentUser || currentRole !== "artist") return;
+      const btn = $("saveArtSelfShowcaseBtn"); btn.disabled = true;
+      try {
+        await setDoc(doc(ARTISTS_PUBLIC_COL, currentUser.uid), {
+          uid: currentUser.uid,
+          shortId: formatShortUserId("artist", currentUserProfile?.shortId || "", currentUser.uid),
+          name: $("artSelfDisplayName").value.trim() || currentUserProfile?.name || "Artist",
+          photo: artistSelfPhotoB64 || "",
+          specialty: $("artSelfSpecialty").value.trim(),
+          experienceYears: Math.max(0, Number($("artSelfExp").value) || 0),
+          location: $("artSelfLocation").value.trim(),
+          bio: $("artSelfBio").value.trim(),
+          available: $("artSelfAvailableCb").checked,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast("✅ Public profile updated!");
+      } catch (err) { showToast("❌ Could not save (check if locked by Admin)"); } finally { btn.disabled = false; }
+    });
+
+    $("artSelfPortUploadInput")?.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f || !currentUser || currentRole !== "artist") return;
+      if (artistSelfPortfolio.length >= 6) { showToast("⚠️ Maximum 6 portfolio photos allowed"); e.target.value = ""; return; }
+      const img = await compressShowcaseImage(f, 560, 0.7);
+      if (!img) { showToast("⚠️ Could not read image"); return; }
+      artistSelfPortfolio.unshift({ id: `p_${Date.now()}`, image: img, caption: ($("artSelfPortCaption")?.value || "").trim(), tag: $("artSelfPortTag")?.value || "Bridal", addedAt: Date.now() });
+      try {
+        await setDoc(doc(ARTISTS_PUBLIC_COL, currentUser.uid), { uid: currentUser.uid, portfolio: artistSelfPortfolio, updatedAt: serverTimestamp() }, { merge: true });
+        if ($("artSelfPortCaption")) $("artSelfPortCaption").value = "";
+        showToast("✅ Work photo added!");
+      } catch (err) { showToast("❌ Upload failed"); }
+      e.target.value = "";
+    });
+    $("artPreviewOwnProfileBtn")?.addEventListener("click", () => { if (currentUser) window.openArtistProfileModal(currentUser.uid); });
+
+    // ---- Admin Full Artist Public Profile Editor ----
+    function openAdminEditArtistProfileModal(artistUid) {
+      const u = allUsers.find((x) => x.uid === artistUid);
+      const p = publicArtists.find((x) => x.uid === artistUid || x.id === artistUid) || {};
+      if (!u && !p.uid) return;
+      adminEditingArtistUid = artistUid;
+      if ($("admEditArtIdLabel")) $("admEditArtIdLabel").textContent = `${u?.name || p.name || "Artist"} • ${formatShortUserId("artist", u?.shortId || p.shortId || "", artistUid)}`;
+      if ($("admArtVisibleCb")) $("admArtVisibleCb").checked = p.visibleOnHome !== false;
+      if ($("admArtAvailableCb")) $("admArtAvailableCb").checked = p.available !== false;
+      if ($("admArtAllowEditCb")) $("admArtAllowEditCb").checked = p.allowArtistEdit !== false;
+      if ($("admArtDisplayName")) $("admArtDisplayName").value = p.name || u?.name || "";
+      if ($("admArtSpecialty")) $("admArtSpecialty").value = p.specialty || "";
+      if ($("admArtExp")) $("admArtExp").value = p.experienceYears ?? "";
+      if ($("admArtManualRank")) $("admArtManualRank").value = Number(p.manualRank) || 0;
+      if ($("admArtLocation")) $("admArtLocation").value = p.location || "";
+      if ($("admArtCompOverride")) $("admArtCompOverride").value = p.completedCount ?? 0;
+      if ($("admArtBio")) $("admArtBio").value = p.bio || "";
+      adminArtistPhotoB64 = p.photo || "";
+      if ($("admArtPhotoPreview")) $("admArtPhotoPreview").innerHTML = adminArtistPhotoB64 ? `<img src="${adminArtistPhotoB64}" alt="Artist" />` : "💄";
+      adminEditingArtistPortfolio = Array.isArray(p.portfolio) ? [...p.portfolio] : [];
+      renderAdminEditablePortfolio();
+      $("adminEditArtistProfileModal").style.display = "flex";
+    }
+    function renderAdminEditablePortfolio() {
+      renderEditablePortfolioGrid("admArtPortfolioGrid", "admArtPortCount", adminEditingArtistPortfolio, async (idx) => {
+        if (!adminEditingArtistUid || !confirm("Remove this photo from artist portfolio?")) return;
+        adminEditingArtistPortfolio.splice(idx, 1);
+        await setDoc(doc(ARTISTS_PUBLIC_COL, adminEditingArtistUid), { portfolio: adminEditingArtistPortfolio, updatedAt: serverTimestamp() }, { merge: true });
+        renderAdminEditablePortfolio();
+        showToast("🗑 Portfolio photo deleted");
+      }, false);
+    }
+    $("closeAdmEditArtProfBtn")?.addEventListener("click", () => { $("adminEditArtistProfileModal").style.display = "none"; });
+    $("admArtPreviewBtn")?.addEventListener("click", () => { if (adminEditingArtistUid) window.openArtistProfileModal(adminEditingArtistUid); });
+    $("admArtPhotoInput")?.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      adminArtistPhotoB64 = await compressShowcaseImage(f, 360, 0.78);
+      if (adminArtistPhotoB64 && $("admArtPhotoPreview")) $("admArtPhotoPreview").innerHTML = `<img src="${adminArtistPhotoB64}" alt="Artist" />`;
+    });
+    $("saveAdmArtPublicBtn")?.addEventListener("click", async () => {
+      if (!adminEditingArtistUid) return;
+      const u = allUsers.find((x) => x.uid === adminEditingArtistUid);
+      const btn = $("saveAdmArtPublicBtn"); btn.disabled = true;
+      try {
+        await setDoc(doc(ARTISTS_PUBLIC_COL, adminEditingArtistUid), {
+          uid: adminEditingArtistUid,
+          shortId: formatShortUserId("artist", u?.shortId || "", adminEditingArtistUid),
+          name: $("admArtDisplayName").value.trim() || u?.name || "Artist",
+          photo: adminArtistPhotoB64 || "",
+          specialty: $("admArtSpecialty").value.trim(),
+          experienceYears: Math.max(0, Number($("admArtExp").value) || 0),
+          manualRank: Math.max(0, Number($("admArtManualRank").value) || 0),
+          location: $("admArtLocation").value.trim(),
+          completedCount: Math.max(0, Number($("admArtCompOverride").value) || 0),
+          bio: $("admArtBio").value.trim(),
+          visibleOnHome: $("admArtVisibleCb").checked,
+          available: $("admArtAvailableCb").checked,
+          allowArtistEdit: $("admArtAllowEditCb").checked,
+          portfolio: adminEditingArtistPortfolio,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast("✅ Artist public profile saved!");
+        $("adminEditArtistProfileModal").style.display = "none";
+      } catch (err) { showToast("❌ Failed to save artist profile"); } finally { btn.disabled = false; }
+    });
+    $("admArtPortUploadInput")?.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f || !adminEditingArtistUid) return;
+      if (adminEditingArtistPortfolio.length >= 6) { showToast("⚠️ Maximum 6 photos per artist"); e.target.value = ""; return; }
+      const img = await compressShowcaseImage(f, 560, 0.7);
+      if (!img) { showToast("⚠️ Could not read image"); return; }
+      adminEditingArtistPortfolio.unshift({ id: `p_${Date.now()}`, image: img, caption: ($("admArtPortCaption")?.value || "").trim(), tag: $("admArtPortTag")?.value || "Bridal", addedAt: Date.now() });
+      try {
+        await setDoc(doc(ARTISTS_PUBLIC_COL, adminEditingArtistUid), { uid: adminEditingArtistUid, portfolio: adminEditingArtistPortfolio, updatedAt: serverTimestamp() }, { merge: true });
+        if ($("admArtPortCaption")) $("admArtPortCaption").value = "";
+        renderAdminEditablePortfolio();
+        showToast("✅ Portfolio photo added!");
+      } catch (err) { showToast("❌ Photo upload failed"); }
+      e.target.value = "";
+    });
+
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=36").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
