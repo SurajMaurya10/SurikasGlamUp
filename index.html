@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Surika's Glam Up UI v32 — 16:9 Hero Banner & Google SEO Fix -->
+<!-- Surika's Glam Up UI v33 — Seen/Unseen Notification Badges Fix -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -2796,7 +2796,7 @@
       <section id="view-admin-settings" class="tab-view">
         <div class="more-subtabs">
           <button type="button" class="more-sub-btn active" data-more="artists">
-            <span class="hub-badge" id="hubArtistsBadge">0</span>
+            <span class="hub-badge" id="hubArtistsBadge" style="display:none;">0</span>
             <span class="hub-ico">💄</span>
             <span class="hub-lbl">Artists</span>
             <span class="hub-sub">UTR &amp; Payouts</span>
@@ -2808,13 +2808,13 @@
             <span class="hub-sub">Packages &amp; Hero</span>
           </button>
           <button type="button" class="more-sub-btn" data-more="reviews">
-            <span class="hub-badge" id="hubReviewsBadge">0</span>
+            <span class="hub-badge" id="hubReviewsBadge" style="display:none;">0</span>
             <span class="hub-ico">⭐</span>
             <span class="hub-lbl">Reviews</span>
             <span class="hub-sub">Approve / Hide</span>
           </button>
           <button type="button" class="more-sub-btn" data-more="tickets">
-            <span class="hub-badge" id="hubTicketsBadge">0</span>
+            <span class="hub-badge" id="hubTicketsBadge" style="display:none;">0</span>
             <span class="hub-ico">🎫</span>
             <span class="hub-lbl">Tickets</span>
             <span class="hub-sub">Open / Resolved</span>
@@ -4183,6 +4183,122 @@
       return reviews.some((r) => r.bookingId === b.id && (!r.customerUid || r.customerUid === currentUser?.uid));
     }
 
+    // ================= STAFF (ADMIN & ARTIST) SEEN / UNSEEN BADGE STATE =================
+    let staffSeen = { bookings: {}, reviews: {}, tickets: {}, utrs: {} };
+    let attemptedStaffBookingSigs = new Set();
+
+    function getStaffBookingSig(b) {
+      const mLen = Array.isArray(b?.messages) ? b.messages.length : 0;
+      return `${b?.status || ""}|${mLen}|${b?.paymentStatus || ""}|${b?.assignedArtistUid || ""}`;
+    }
+    function getTicketSeenSig(t) {
+      return `${t?.status || ""}|${t?.subject || ""}|${t?.adminReply || ""}`;
+    }
+    function loadStaffSeenState(uid) {
+      staffSeen = { bookings: {}, reviews: {}, tickets: {}, utrs: {} };
+      attemptedStaffBookingSigs = new Set();
+      if (!uid) return;
+      try {
+        const raw = JSON.parse(localStorage.getItem(`surika_staff_seen_${uid}`) || "{}");
+        if (raw && typeof raw === "object") {
+          staffSeen.bookings = (raw.bookings && typeof raw.bookings === "object") ? raw.bookings : {};
+          staffSeen.reviews = (raw.reviews && typeof raw.reviews === "object") ? raw.reviews : {};
+          staffSeen.tickets = (raw.tickets && typeof raw.tickets === "object") ? raw.tickets : {};
+          staffSeen.utrs = (raw.utrs && typeof raw.utrs === "object") ? raw.utrs : {};
+        }
+      } catch (e) {}
+    }
+    function saveStaffSeenState() {
+      if (!currentUser) return;
+      try { localStorage.setItem(`surika_staff_seen_${currentUser.uid}`, JSON.stringify(staffSeen)); } catch (e) {}
+    }
+    function isBookingUnseenForAdmin(b) {
+      if (!b) return false;
+      const actionable = b.seenByAdmin === false || b.status === "pending" || b.status === "payment_processing";
+      if (!actionable) return false;
+      return staffSeen.bookings[b.id] !== getStaffBookingSig(b);
+    }
+    function isBookingUnseenForArtist(b) {
+      if (!b || !currentUser) return false;
+      const isOpenPool = !b.assignedArtistUid && b.status === "pending";
+      const isMyActive = b.assignedArtistUid === currentUser.uid && b.status !== "completed" && b.status !== "cancelled";
+      if (!isOpenPool && !isMyActive) return false;
+      return staffSeen.bookings[b.id] !== getStaffBookingSig(b);
+    }
+    function isBookingUnseenForStaff(b) {
+      return currentRole === "admin" ? isBookingUnseenForAdmin(b) : currentRole === "artist" ? isBookingUnseenForArtist(b) : false;
+    }
+    function refreshStaffBookingBadges() {
+      if (currentRole === "admin") {
+        updateNotificationBadges(bookings.filter((b) => isBookingUnseenForAdmin(b)).length);
+      } else if (currentRole === "artist") {
+        updateNotificationBadges(bookings.filter((b) => isBookingUnseenForArtist(b)).length);
+      }
+    }
+    function markStaffBookingsSeen(syncFirestore = true) {
+      if (!currentUser || (currentRole !== "admin" && currentRole !== "artist")) return;
+      let changed = false;
+      bookings.forEach((b) => {
+        const shouldTrack = currentRole === "admin"
+          ? (b.seenByAdmin === false || b.status === "pending" || b.status === "payment_processing")
+          : ((!b.assignedArtistUid && b.status === "pending") || (b.assignedArtistUid === currentUser.uid && b.status !== "completed" && b.status !== "cancelled"));
+        if (!shouldTrack) return;
+        const sig = getStaffBookingSig(b);
+        if (staffSeen.bookings[b.id] !== sig) {
+          staffSeen.bookings[b.id] = sig;
+          changed = true;
+        }
+        if (syncFirestore && currentRole === "admin" && b.seenByAdmin === false) {
+          const key = `${b.id}::${sig}`;
+          if (!attemptedStaffBookingSigs.has(key)) {
+            attemptedStaffBookingSigs.add(key);
+            updateDoc(doc(BOOKINGS_COL, b.id), { seenByAdmin: true }).catch(() => {});
+          }
+        }
+      });
+      if (changed) saveStaffSeenState();
+      refreshStaffBookingBadges();
+    }
+    function markAdminReviewsSeen() {
+      if (currentRole !== "admin" || !currentUser) return;
+      let changed = false;
+      reviews.forEach((r) => {
+        if (r.status !== "approved" && !staffSeen.reviews[r.id]) {
+          staffSeen.reviews[r.id] = true;
+          changed = true;
+        }
+      });
+      if (changed) saveStaffSeenState();
+      updateMoreHubBadges();
+    }
+    function markAdminTicketsSeen() {
+      if (currentRole !== "admin" || !currentUser) return;
+      let changed = false;
+      tickets.forEach((t) => {
+        if (t.status !== "resolved") {
+          const sig = getTicketSeenSig(t);
+          if (staffSeen.tickets[t.id] !== sig) {
+            staffSeen.tickets[t.id] = sig;
+            changed = true;
+          }
+        }
+      });
+      if (changed) saveStaffSeenState();
+      updateMoreHubBadges();
+    }
+    function markAdminUtrsSeen() {
+      if (currentRole !== "admin" || !currentUser) return;
+      let changed = false;
+      walletPayments.forEach((w) => {
+        if (w.direction !== "studio_to_artist" && w.status === "pending" && !staffSeen.utrs[w.id]) {
+          staffSeen.utrs[w.id] = true;
+          changed = true;
+        }
+      });
+      if (changed) saveStaffSeenState();
+      updateArtistVerifyBadge();
+    }
+
     const $ = (id) => document.getElementById(id);
 
     function placeSearchArtistCard(inPayouts) {
@@ -4718,11 +4834,12 @@
       recalculateBookingSummary();
     }
 
-    function clearSubscriptions() { unsubscribers.forEach((fn) => fn && fn()); unsubscribers = []; initialBookingsLoaded = false; knownBookingIds.clear(); attemptedReadSigs.clear(); }
+    function clearSubscriptions() { unsubscribers.forEach((fn) => fn && fn()); unsubscribers = []; initialBookingsLoaded = false; knownBookingIds.clear(); attemptedReadSigs.clear(); attemptedStaffBookingSigs.clear(); }
 
     function setupInterfaceForRole(role, userData) {
       document.body.dataset.role = role;
       if (role === "customer" && currentUser) loadCustomerLocalState(currentUser.uid);
+      if ((role === "admin" || role === "artist") && currentUser) loadStaffSeenState(currentUser.uid);
       const kept = unsubscribers.slice(0, 1); unsubscribers.slice(1).forEach((fn) => fn && fn()); unsubscribers = kept;
       initialBookingsLoaded = false; knownBookingIds.clear();
       const nav = $("bottomNav"); nav.style.display = "grid";
@@ -4768,6 +4885,7 @@
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.toggle("active", v.id === `view-${tabName}`));
       if (tabName === "admin-bookings" || tabName === "cust-mybookings") $("liveAlertBanner").style.display = "none";
       if (tabName === "cust-mybookings" && currentRole === "customer") { markCustomerBookingsReadOnce(); renderCustomerBookingsList(); }
+      if (tabName === "admin-bookings" && (currentRole === "admin" || currentRole === "artist")) { markStaffBookingsSeen(true); renderAdminBookings(); }
       if (tabName === "artist-earnings") renderArtistWalletAndEarnings();
       updateStickyBarVisibility();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4781,7 +4899,7 @@
       document.querySelectorAll(".art-part-panel").forEach((p) => { p.style.display = (p.id === `art-part-${partName}`) ? "block" : "none"; });
       placeSearchArtistCard(partName === "payouts");
       if (partName === "search") renderMoreArtistSearchList();
-      else if (partName === "verify") renderAdminUtrVerifications();
+      else if (partName === "verify") { markAdminUtrsSeen(); renderAdminUtrVerifications(); }
       else if (partName === "payouts") {
         showAllArtistsInMore = false;
         if ($("toggleAllArtistsBtn")) $("toggleAllArtistsBtn").textContent = "Show All";
@@ -4804,42 +4922,56 @@
       const head = e.target.closest(".acc-head[data-acc-toggle]");
       if (!head) return;
       const box = head.closest(".acc-box");
-      if (box) box.classList.toggle("open");
+      if (box) {
+        const willOpen = !box.classList.contains("open");
+        box.classList.toggle("open");
+        if (willOpen && currentRole === "admin") {
+          const targetId = head.dataset.accToggle;
+          if (targetId === "accReviewsBody") markAdminReviewsSeen();
+          else if (targetId === "accTicketsBody") markAdminTicketsSeen();
+        }
+      }
     });
     function updateMoreHubBadges() {
-      const pendUtr = walletPayments.filter((w) => w.direction !== "studio_to_artist" && w.status === "pending").length;
-      const artistCnt = allUsers.filter((u) => u.role === "artist").length;
-      const openTk = tickets.filter((t) => t.status !== "resolved").length;
-      const hidRev = reviews.filter((r) => r.status !== "approved").length;
-      const setB = (id, val, isAlert = false) => {
+      const unseenUtr = walletPayments.filter((w) => w.direction !== "studio_to_artist" && w.status === "pending" && !staffSeen.utrs[w.id]).length;
+      const unseenTk = tickets.filter((t) => t.status !== "resolved" && staffSeen.tickets[t.id] !== getTicketSeenSig(t)).length;
+      const unseenRev = reviews.filter((r) => r.status !== "approved" && !staffSeen.reviews[r.id]).length;
+      const setB = (id, val, isAlert = false, hideWhenZero = false) => {
         const el = $(id);
         if (!el) return;
+        if (hideWhenZero && val <= 0) {
+          el.style.display = "none";
+          el.classList.remove("alert");
+          return;
+        }
+        el.style.display = "";
         el.textContent = String(val);
         el.classList.toggle("alert", Boolean(isAlert));
       };
-      setB("hubArtistsBadge", pendUtr > 0 ? pendUtr : artistCnt, pendUtr > 0);
-      setB("hubServicesBadge", services.length, false);
-      setB("hubReviewsBadge", hidRev > 0 ? hidRev : reviews.length, hidRev > 0);
-      setB("hubTicketsBadge", openTk, openTk > 0);
-      setB("hubUsersBadge", allUsers.length, false);
-      setB("hubCatsBadge", occasionCategories.length + incomeCategories.length + expenseCategories.length, false);
-      setB("admServicesCountBadge", services.length, false);
-      setB("admUsersCountBadge", allUsers.length, false);
-      setB("admOccCountBadge", occasionCategories.length, false);
-      setB("admIncCatCountBadge", incomeCategories.length, false);
-      setB("admExpCatCountBadge", expenseCategories.length, false);
+      setB("hubArtistsBadge", unseenUtr, unseenUtr > 0, true);
+      setB("hubServicesBadge", services.length, false, false);
+      setB("hubReviewsBadge", unseenRev, unseenRev > 0, true);
+      setB("hubTicketsBadge", unseenTk, unseenTk > 0, true);
+      setB("hubUsersBadge", allUsers.length, false, false);
+      setB("hubCatsBadge", occasionCategories.length + incomeCategories.length + expenseCategories.length, false, false);
+      setB("admServicesCountBadge", services.length, false, false);
+      setB("admUsersCountBadge", allUsers.length, false, false);
+      setB("admOccCountBadge", occasionCategories.length, false, false);
+      setB("admIncCatCountBadge", incomeCategories.length, false, false);
+      setB("admExpCatCountBadge", expenseCategories.length, false, false);
       const moreDot = $("navMoreDot");
       if (moreDot) {
-        const attn = pendUtr + openTk + hidRev;
-        if (attn > 0) { moreDot.textContent = attn; moreDot.style.display = "inline-block"; }
+        const attn = unseenUtr + unseenTk + unseenRev;
+        if (attn > 0) { moreDot.textContent = String(attn); moreDot.style.display = "inline-block"; }
         else moreDot.style.display = "none";
       }
     }
     function updateArtistVerifyBadge() {
       const pendingCount = walletPayments.filter((w) => w.direction !== "studio_to_artist" && w.status === "pending").length;
+      const unseenPendingCount = walletPayments.filter((w) => w.direction !== "studio_to_artist" && w.status === "pending" && !staffSeen.utrs[w.id]).length;
       const badge = $("artVerifyPendingBadge");
       if (badge) {
-        if (pendingCount > 0) { badge.textContent = pendingCount; badge.style.display = "inline-block"; }
+        if (unseenPendingCount > 0) { badge.textContent = String(unseenPendingCount); badge.style.display = "inline-block"; }
         else badge.style.display = "none";
       }
       const utrLinkB = $("admPayoutUtrLinkBadge");
@@ -4859,8 +4991,8 @@
         updateArtistVerifyBadge();
         switchAdminArtistsPart(artistPart || adminArtistPart || "search");
       }
-      else if (target === "reviews") renderAdminReviewsList();
-      else if (target === "tickets") renderAdminTicketsList();
+      else if (target === "reviews") { markAdminReviewsSeen(); renderAdminReviewsList(); }
+      else if (target === "tickets") { markAdminTicketsSeen(); renderAdminTicketsList(); }
       else if (target === "cats") renderOccasionControls();
     }
     document.querySelectorAll(".more-sub-btn").forEach((btn) => btn.addEventListener("click", () => openMoreSubtab(btn.dataset.more)));
@@ -4880,6 +5012,8 @@
           if (!data.assignedArtistUid) msgs.push({ sender: "artist", senderRole: "artist", senderName: myName, text: `Hi! Artist ${myName} has accepted and confirmed your booking.`, at: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) });
           tx.update(bkRef, { status: "confirmed", assignedArtistUid: myUid, assignedArtistName: myName, assignedAt: serverTimestamp(), seenByAdmin: true, unreadForCustomer: true, messages: msgs });
         });
+        const accBk = bookings.find((x) => x.id === bookingId);
+        if (accBk) { staffSeen.bookings[bookingId] = getStaffBookingSig({ ...accBk, status: "confirmed", assignedArtistUid: myUid, messages: [...(Array.isArray(accBk.messages) ? accBk.messages : []), {}] }); saveStaffSeenState(); }
         adminBookingStage = "confirm";
         document.querySelectorAll("#adminBookingStageTabs .bk-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.bkStage === "confirm"));
         renderAdminBookings();
@@ -5006,9 +5140,9 @@
     });
     $("artUtrTabPending")?.addEventListener("click", () => { artistUtrBoxTab = "pending"; $("artUtrTabPending").classList.add("active"); $("artUtrTabApproved").classList.remove("active"); renderArtistWalletAndEarnings(); });
     $("artUtrTabApproved")?.addEventListener("click", () => { artistUtrBoxTab = "approved"; $("artUtrTabApproved").classList.add("active"); $("artUtrTabPending").classList.remove("active"); renderArtistWalletAndEarnings(); });
-    $("admUtrTabPending")?.addEventListener("click", () => { adminUtrBoxTab = "pending"; $("admUtrTabPending").classList.add("active"); $("admUtrTabApproved").classList.remove("active"); renderAdminUtrVerifications(); });
+    $("admUtrTabPending")?.addEventListener("click", () => { adminUtrBoxTab = "pending"; $("admUtrTabPending").classList.add("active"); $("admUtrTabApproved").classList.remove("active"); markAdminUtrsSeen(); renderAdminUtrVerifications(); });
     $("admUtrTabApproved")?.addEventListener("click", () => { adminUtrBoxTab = "approved"; $("admUtrTabApproved").classList.add("active"); $("admUtrTabPending").classList.remove("active"); renderAdminUtrVerifications(); });
-    $("admTicketTabOpen")?.addEventListener("click", () => { adminTicketBoxTab = "open"; $("admTicketTabOpen").classList.add("active"); $("admTicketTabReserved").classList.remove("active"); renderAdminTicketsList(); });
+    $("admTicketTabOpen")?.addEventListener("click", () => { adminTicketBoxTab = "open"; $("admTicketTabOpen").classList.add("active"); $("admTicketTabReserved").classList.remove("active"); markAdminTicketsSeen(); renderAdminTicketsList(); });
     $("admTicketTabReserved")?.addEventListener("click", () => { adminTicketBoxTab = "reserved"; $("admTicketTabReserved").classList.add("active"); $("admTicketTabOpen").classList.remove("active"); renderAdminTicketsList(); });
     $("custBkTabOpen")?.addEventListener("click", () => { custBookingBoxTab = "open"; $("custBkTabOpen").classList.add("active"); $("custBkTabDone")?.classList.remove("active"); $("custBkTabCancelled")?.classList.remove("active"); renderCustomerBookingsList(); });
     $("custBkTabDone")?.addEventListener("click", () => { custBookingBoxTab = "done"; $("custBkTabDone").classList.add("active"); $("custBkTabOpen")?.classList.remove("active"); $("custBkTabCancelled")?.classList.remove("active"); renderCustomerBookingsList(); });
@@ -5020,7 +5154,7 @@
     $("admArtBkTabUnsettled")?.addEventListener("click", () => { admArtBkSettleTab = "unsettled"; $("admArtBkTabUnsettled").classList.add("active"); $("admArtBkTabSettled").classList.remove("active"); renderAdminArtistPayoutsDashboard(); });
     $("admArtBkTabSettled")?.addEventListener("click", () => { admArtBkSettleTab = "settled"; $("admArtBkTabSettled").classList.add("active"); $("admArtBkTabUnsettled").classList.remove("active"); renderAdminArtistPayoutsDashboard(); });
     $("admRevTabApproved")?.addEventListener("click", () => { admReviewBoxTab = "approved"; $("admRevTabApproved").classList.add("active"); $("admRevTabHidden").classList.remove("active"); renderAdminReviewsList(); });
-    $("admRevTabHidden")?.addEventListener("click", () => { admReviewBoxTab = "hidden"; $("admRevTabHidden").classList.add("active"); $("admRevTabApproved").classList.remove("active"); renderAdminReviewsList(); });
+    $("admRevTabHidden")?.addEventListener("click", () => { admReviewBoxTab = "hidden"; $("admRevTabHidden").classList.add("active"); $("admRevTabApproved").classList.remove("active"); markAdminReviewsSeen(); renderAdminReviewsList(); });
 
     $("artFilterStudioVerifyPending")?.addEventListener("click", () => {
       artistStudioVerifyFilter = "pending";
@@ -5174,12 +5308,14 @@
         initialBookingsLoaded = true;
         list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         bookings = list;
-        const availableOrMine = bookings.filter((b) => (!b.assignedArtistUid && b.status === "pending") || b.assignedArtistUid === currentUser.uid);
-        updateNotificationBadges(availableOrMine.filter((b) => b.status === "pending" && !b.assignedArtistUid).length);
+        refreshStaffBookingBadges();
         if (newArrived) {
           triggerNativeNotification("New Booking Request — Surika's Glam Up", `${newArrived.serviceName} (${formatINR(newArrived.price)}) • Tap to accept!`, "admin-bookings");
-          $("liveAlertText").textContent = `🔔 New Open Booking: ${newArrived.serviceName} (${formatINR(newArrived.price)})`;
-          $("liveAlertBanner").style.display = "flex"; showToast(`🔔 New Booking Available: ${newArrived.serviceName}`);
+          if (activeTab !== "admin-bookings") {
+            $("liveAlertText").textContent = `🔔 New Open Booking: ${newArrived.serviceName} (${formatINR(newArrived.price)})`;
+            $("liveAlertBanner").style.display = "flex";
+          }
+          showToast(`🔔 New Booking Available: ${newArrived.serviceName}`);
         }
         renderAdminBookings(); renderArtistWalletAndEarnings();
       }, (err) => { console.error("Artist bookings stream error:", err); }));
@@ -5693,7 +5829,7 @@
         const isApp = r.status === "approved";
         return `<div class="booking-card"><div class="bk-head-row"><div class="bk-head-main"><strong>${escapeHTML(r.customerName || "Customer")}</strong><div style="font-size:0.76rem; color:var(--gold-dark);">${escapeHTML(r.serviceName || "Service")} • ${"★".repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))}</div></div><span class="status-badge ${isApp ? "st-confirmed" : "st-pending"}">${isApp ? "✅ Approved" : "👁 Hidden"}</span></div>${r.comment ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">"${escapeHTML(r.comment)}"</div>` : ""}<div style="display:flex; gap:6px; margin-top:10px; justify-content:flex-end;">${isApp ? `<button type="button" class="btn-sm btn-red" data-rev-act="hidden" data-rev-id="${escapeHTML(r.id)}">Hide</button>` : `<button type="button" class="btn-sm btn-green" data-rev-act="approved" data-rev-id="${escapeHTML(r.id)}">Approve</button>`}<button type="button" class="del-btn" style="width:32px; height:32px;" data-rev-del="${escapeHTML(r.id)}">🗑</button></div></div>`;
       }).join("");
-      box.querySelectorAll("[data-rev-act]").forEach((btn) => btn.addEventListener("click", async () => { await updateDoc(doc(REVIEWS_COL, btn.dataset.revId), { status: btn.dataset.revAct }); showToast(btn.dataset.revAct === "approved" ? "✅ Review approved!" : "👁 Review hidden"); }));
+      box.querySelectorAll("[data-rev-act]").forEach((btn) => btn.addEventListener("click", async () => { if (btn.dataset.revAct !== "approved") { staffSeen.reviews[btn.dataset.revId] = true; saveStaffSeenState(); } await updateDoc(doc(REVIEWS_COL, btn.dataset.revId), { status: btn.dataset.revAct }); updateMoreHubBadges(); showToast(btn.dataset.revAct === "approved" ? "✅ Review approved!" : "👁 Review hidden"); }));
       box.querySelectorAll("[data-rev-del]").forEach((btn) => btn.addEventListener("click", async () => { if (!confirm("Delete this review permanently?")) return; await deleteDoc(doc(REVIEWS_COL, btn.dataset.revDel)); showToast("🗑 Review deleted"); }));
     }
 
@@ -5781,11 +5917,14 @@
           knownBookingIds.add(d.id);
         });
         initialBookingsLoaded = true; list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); bookings = list;
-        updateNotificationBadges(bookings.filter((b) => b.seenByAdmin === false || b.status === "pending" || b.status === "payment_processing").length);
+        refreshStaffBookingBadges();
         if (newArrived) {
           triggerNativeNotification("New Booking — Surika's Glam Up", `${newArrived.customerName} (${newArrived.serviceName} - ${formatINR(newArrived.price)})`, "admin-bookings");
-          $("liveAlertText").textContent = `🔔 New Booking: ${newArrived.customerName} (${newArrived.serviceName} - ${formatINR(newArrived.price)})`;
-          $("liveAlertBanner").style.display = "flex"; showToast(`🔔 New Booking: ${newArrived.customerName}`);
+          if (activeTab !== "admin-bookings") {
+            $("liveAlertText").textContent = `🔔 New Booking: ${newArrived.customerName} (${newArrived.serviceName} - ${formatINR(newArrived.price)})`;
+            $("liveAlertBanner").style.display = "flex";
+          }
+          showToast(`🔔 New Booking: ${newArrived.customerName}`);
         }
         renderDashboard(); renderAdminBookings(); renderAdminArtistPayoutsDashboard(); renderMoreArtistSearchList();
       }));
@@ -5883,7 +6022,7 @@
           cancelled: { cls: "st-cancelled", text: "❌ Cancelled" }
         };
         const st = stMap[b.status] || stMap.pending;
-        const unreadCls = (b.seenByAdmin === false || b.status === "payment_processing" || (b.status === "pending" && !b.assignedArtistUid)) ? "unread" : "";
+        const unreadCls = isBookingUnseenForStaff(b) ? "unread" : "";
         const msgs = Array.isArray(b.messages) ? [...b.messages] : [];
         const isAssignedToMe = currentRole === "artist" && b.assignedArtistUid === currentUser.uid;
         const isUnassignedOpen = !b.assignedArtistUid && b.status === "pending";
@@ -5974,7 +6113,7 @@
       }));
     }
 
-    $("markAllReadBtn").addEventListener("click", async () => { for (const b of bookings.filter((x) => x.seenByAdmin === false)) await updateDoc(doc(BOOKINGS_COL, b.id), { seenByAdmin: true }); $("liveAlertBanner").style.display = "none"; showToast("✅ All marked as read"); });
+    $("markAllReadBtn").addEventListener("click", async () => { markStaffBookingsSeen(true); $("liveAlertBanner").style.display = "none"; renderAdminBookings(); showToast("✅ All marked as read"); });
     $("studioSettingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       await setDoc(CONFIG_DOC, { supportEmail: $("cfgSupportEmail").value.trim() || "surikasglamup@gmail.com", supportPhone: $("cfgSupportPhone").value.trim(), defaultArtistComm: Math.min(100, Math.max(0, Number($("cfgDefaultArtistComm").value) || 0)), welcomeCoins: Math.max(0, Number($("cfgWelcomeCoins").value) || 0), referralCoins: Math.max(0, Number($("cfgRefCoins").value) || 0), bookingRewardCoins: Math.max(0, Number($("cfgBookingCoins").value) || 0), maxRedeemPct: Math.min(100, Math.max(0, Number($("cfgMaxRedeemPct").value) || 0)) }, { merge: true });
@@ -6003,7 +6142,8 @@
       if (!rows.length) { box.innerHTML = `<div class="empty-state">${adminTicketBoxTab === "reserved" ? "No reserved/resolved tickets yet." : "No open support tickets."}</div>`; return; }
       box.innerHTML = rows.map((t) => {
         const isOpen = t.status !== "resolved";
-        return `<div class="booking-card ${isOpen ? "unread" : ""}"><div class="bk-head-row"><div class="bk-head-main"><strong style="font-size:0.94rem;">👤 ${escapeHTML(t.customerName || "Customer")}</strong><div style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(t.customerEmail || "")}</div><div style="font-size:0.86rem; color:var(--gold-dark); font-weight:700; margin-top:4px;">📌 ${escapeHTML(t.subject)}</div></div><span class="status-badge ${isOpen ? "st-pending" : "st-confirmed"}">${isOpen ? "⏳ Open" : "✅ Reserved"}</span></div><div style="font-size:0.86rem; margin-top:8px; background:rgba(255,255,255,0.035); padding:9px 11px; border-radius:11px;">${escapeHTML(t.message)}</div>${t.adminReply ? `<div style="font-size:0.82rem; margin-top:7px; color:var(--income); font-weight:600;">💬 Admin Reply: ${escapeHTML(t.adminReply)}</div>` : ""}${isOpen ? `<div style="margin-top:10px; display:flex; gap:6px;"><input type="text" id="reply_${escapeHTML(t.id)}" placeholder="Write reply..." style="flex:1; min-width:0; padding:8px 11px; font-size:0.85rem;" /><button type="button" class="btn-sm btn-green" data-resolve-tk="${escapeHTML(t.id)}" style="flex-shrink:0;">✅ Resolve</button></div>` : ""}</div>`;
+        const isTicketUnseen = isOpen && staffSeen.tickets[t.id] !== getTicketSeenSig(t);
+        return `<div class="booking-card ${isTicketUnseen ? "unread" : ""}"><div class="bk-head-row"><div class="bk-head-main"><strong style="font-size:0.94rem;">👤 ${escapeHTML(t.customerName || "Customer")}</strong><div style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(t.customerEmail || "")}</div><div style="font-size:0.86rem; color:var(--gold-dark); font-weight:700; margin-top:4px;">📌 ${escapeHTML(t.subject)}</div></div><span class="status-badge ${isOpen ? "st-pending" : "st-confirmed"}">${isOpen ? "⏳ Open" : "✅ Reserved"}</span></div><div style="font-size:0.86rem; margin-top:8px; background:rgba(255,255,255,0.035); padding:9px 11px; border-radius:11px;">${escapeHTML(t.message)}</div>${t.adminReply ? `<div style="font-size:0.82rem; margin-top:7px; color:var(--income); font-weight:600;">💬 Admin Reply: ${escapeHTML(t.adminReply)}</div>` : ""}${isOpen ? `<div style="margin-top:10px; display:flex; gap:6px;"><input type="text" id="reply_${escapeHTML(t.id)}" placeholder="Write reply..." style="flex:1; min-width:0; padding:8px 11px; font-size:0.85rem;" /><button type="button" class="btn-sm btn-green" data-resolve-tk="${escapeHTML(t.id)}" style="flex-shrink:0;">✅ Resolve</button></div>` : ""}</div>`;
       }).join("");
       box.querySelectorAll("button[data-resolve-tk]").forEach((btn) => btn.addEventListener("click", async () => {
         const tkId = btn.dataset.resolveTk, replyText = document.getElementById("reply_" + tkId)?.value.trim() || "";
@@ -6579,7 +6719,7 @@
       updateStickyBarVisibility();
     }, { passive: true });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=32").then((r) => r.update()).catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=33").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
