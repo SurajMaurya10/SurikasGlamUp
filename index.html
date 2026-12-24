@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Surika's Glam Up UI v33 — Seen/Unseen Notification Badges Fix -->
+<!-- Surika's Glam Up UI v34 — Dedicated Payment Processing Box -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -1719,6 +1719,63 @@
       transition: all 0.2s var(--ease);
     }
     .bk-seg-btn.active { background: var(--pink-grad); color: #FFFFFF; box-shadow: 0 4px 14px -4px rgba(233, 30, 99, 0.5); }
+    .bk-payproc-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-family: inherit;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .bk-payproc-box.has-pending {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.11) 0%, rgba(233, 30, 99, 0.08) 100%);
+      box-shadow: 0 6px 20px -10px rgba(251, 191, 36, 0.35);
+    }
+    .bk-payproc-box.active {
+      border-color: var(--gold-light);
+      background: linear-gradient(135deg, rgba(233, 30, 99, 0.22) 0%, rgba(212, 175, 55, 0.18) 100%);
+      box-shadow: 0 8px 22px -10px rgba(233, 30, 99, 0.5);
+    }
+    .bk-payproc-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .bk-payproc-ico {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .bk-payproc-text { min-width: 0; flex: 1; }
+    .bk-payproc-text strong { display: block; font-size: 0.82rem; font-weight: 700; color: var(--gold-light); line-height: 1.25; }
+    .bk-payproc-text small { display: block; font-size: 0.67rem; color: var(--text-muted); line-height: 1.25; margin-top: 1px; }
+    .bk-payproc-pill {
+      flex-shrink: 0;
+      min-width: 28px;
+      text-align: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .bk-payproc-box.has-pending .bk-payproc-pill {
+      background: var(--gold-grad);
+      color: #120F0A;
+      border-color: transparent;
+      font-weight: 800;
+    }
 
     .sub-box-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 11px; }
     .sub-box-btn {
@@ -2473,6 +2530,18 @@
             <button type="button" class="bk-seg-btn" data-bk-seg="studio">🏢 Studio</button>
             <button type="button" class="bk-seg-btn" data-bk-seg="artist">💄 Artist</button>
           </div>
+
+          <!-- Dedicated Admin Box: Service Payment Processing (Verify QR/UPI) -->
+          <button type="button" id="bkStagePayProcBtn" class="bk-payproc-box" data-bk-stage="payment_processing" style="display:none;">
+            <span class="bk-payproc-left">
+              <span class="bk-payproc-ico">💳</span>
+              <span class="bk-payproc-text">
+                <strong>Payment Processing</strong>
+                <small>Verify customer QR / UPI service payments</small>
+              </span>
+            </span>
+            <span class="bk-payproc-pill" id="bkStagePayProcCount">0</span>
+          </button>
 
           <!-- 4 Boxes: New Booking | Booking Confirm | Booking Done | Cancelled -->
           <div class="bk-segment-tabs" id="adminBookingStageTabs" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
@@ -4847,6 +4916,7 @@
       if (role === "admin") {
         $("roleBadge").textContent = currentUser.uid === superAdminUid ? "👑 Super Admin" : "🛡️ Admin";
         $("bellBtn").style.display = "inline-block"; $("adminBookingSegmentTabs").style.display = "grid";
+        if ($("bkStagePayProcBtn")) $("bkStagePayProcBtn").style.display = "flex";
         nav.className = "bottom-nav admin-grid";
         nav.innerHTML = `<button type="button" class="nav-btn active" data-tab="dashboard"><span class="ico">📊</span><span>Dashboard</span></button><button type="button" class="nav-btn" data-tab="add"><span class="ico">➕</span><span>Add</span></button><button type="button" class="nav-btn" data-tab="list"><span class="ico">📒</span><span>Ledger</span></button><button type="button" class="nav-btn" data-tab="admin-bookings"><span class="ico">📅</span><span>Bookings</span><span class="nav-dot" id="navBookingDot">0</span></button><button type="button" class="nav-btn" data-tab="admin-settings"><span class="ico">⚙️</span><span>More</span><span class="nav-dot" id="navMoreDot">0</span></button>`;
         bindNavEvents(); switchTab("dashboard"); initAdminDefaults(); startAdminStreams();
@@ -4854,6 +4924,8 @@
         const artistName = userData?.name || (currentUser.email || "Partner").split("@")[0];
         $("roleBadge").textContent = `💄 Artist ${artistName}`;
         $("bellBtn").style.display = "inline-block"; $("adminBookingSegmentTabs").style.display = "none";
+        if ($("bkStagePayProcBtn")) $("bkStagePayProcBtn").style.display = "none";
+        if (adminBookingStage === "payment_processing") adminBookingStage = "new";
         nav.className = "bottom-nav artist-grid";
         nav.innerHTML = `<button type="button" class="nav-btn active" data-tab="admin-bookings"><span class="ico">📅</span><span>Bookings</span><span class="nav-dot" id="navBookingDot">0</span></button><button type="button" class="nav-btn" data-tab="artist-earnings"><span class="ico">👛</span><span>Wallet</span></button><button type="button" class="nav-btn" data-tab="artist-profile"><span class="ico">👤</span><span>Profile</span></button>`;
         bindNavEvents(); switchTab("admin-bookings"); updateArtistProfileUI(userData); startArtistStreams();
@@ -5014,8 +5086,7 @@
         });
         const accBk = bookings.find((x) => x.id === bookingId);
         if (accBk) { staffSeen.bookings[bookingId] = getStaffBookingSig({ ...accBk, status: "confirmed", assignedArtistUid: myUid, messages: [...(Array.isArray(accBk.messages) ? accBk.messages : []), {}] }); saveStaffSeenState(); }
-        adminBookingStage = "confirm";
-        document.querySelectorAll("#adminBookingStageTabs .bk-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.bkStage === "confirm"));
+        setAdminBookingStageUI("confirm");
         renderAdminBookings();
         showToast("✅ Booking accepted! Moved to Booking Confirm.");
       } catch (err) {
@@ -5984,7 +6055,14 @@
     }
 
     document.querySelectorAll(".bk-seg-btn[data-bk-seg]").forEach((btn) => btn.addEventListener("click", () => { adminBookingSegment = btn.dataset.bkSeg; document.querySelectorAll(".bk-seg-btn[data-bk-seg]").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); renderAdminBookings(); }));
-    document.querySelectorAll(".bk-seg-btn[data-bk-stage]").forEach((btn) => btn.addEventListener("click", () => { adminBookingStage = btn.dataset.bkStage; document.querySelectorAll(".bk-seg-btn[data-bk-stage]").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); renderAdminBookings(); }));
+    function setAdminBookingStageUI(stage) {
+      adminBookingStage = stage;
+      document.querySelectorAll("[data-bk-stage]").forEach((b) => b.classList.toggle("active", b.dataset.bkStage === stage));
+    }
+    document.querySelectorAll("[data-bk-stage]").forEach((btn) => btn.addEventListener("click", () => {
+      setAdminBookingStageUI(btn.dataset.bkStage);
+      renderAdminBookings();
+    }));
 
     function renderAdminBookings() {
       const box = $("adminBookingsList");
@@ -5996,19 +6074,33 @@
         else if (adminBookingSegment === "studio") baseList = bookings.filter((b) => b.completedByRole !== "artist" && !b.assignedArtistUid);
       }
 
-      const newList = baseList.filter((b) => b.status === "pending" || b.status === "payment_processing");
+      const payProcList = baseList.filter((b) => b.status === "payment_processing");
+      const newList = baseList.filter((b) => b.status === "pending");
       const confirmList = baseList.filter((b) => ["confirmed", "on_the_way", "arrived", "in_progress"].includes(b.status));
       const doneList = baseList.filter((b) => b.status === "completed");
       const cancelledList = baseList.filter((b) => b.status === "cancelled");
 
+      if ($("bkStagePayProcCount")) $("bkStagePayProcCount").textContent = String(payProcList.length);
+      if ($("bkStagePayProcBtn")) $("bkStagePayProcBtn").classList.toggle("has-pending", payProcList.length > 0);
       if ($("bkStageNewCount")) $("bkStageNewCount").textContent = String(newList.length);
       if ($("bkStageConfirmCount")) $("bkStageConfirmCount").textContent = String(confirmList.length);
       if ($("bkStageDoneCount")) $("bkStageDoneCount").textContent = String(doneList.length);
       if ($("bkStageCancelledCount")) $("bkStageCancelledCount").textContent = String(cancelledList.length);
 
-      const listToRender = adminBookingStage === "confirm" ? confirmList : adminBookingStage === "done" ? doneList : adminBookingStage === "cancelled" ? cancelledList : newList;
+      const listToRender = (adminBookingStage === "payment_processing" && currentRole === "admin")
+        ? payProcList
+        : adminBookingStage === "confirm" ? confirmList
+        : adminBookingStage === "done" ? doneList
+        : adminBookingStage === "cancelled" ? cancelledList
+        : newList;
 
-      if (!listToRender.length) { box.innerHTML = `<div class="empty-state">${currentRole === "artist" ? "No bookings in this box right now." : "No bookings found in this stage."}</div>`; return; }
+      if (!listToRender.length) {
+        const emptyTxt = adminBookingStage === "payment_processing"
+          ? "No pending QR / UPI service payments to verify right now."
+          : currentRole === "artist" ? "No bookings in this box right now." : "No bookings found in this stage.";
+        box.innerHTML = `<div class="empty-state">${emptyTxt}</div>`;
+        return;
+      }
 
       box.innerHTML = listToRender.map((b) => {
         const stMap = {
@@ -6066,7 +6158,7 @@
 
       box.querySelectorAll("button[data-verify-pay]").forEach((btn) => btn.addEventListener("click", async () => {
         await updateDoc(doc(BOOKINGS_COL, btn.dataset.verifyPay), { status: "pending", paymentStatus: "paid_to_studio", seenByAdmin: true, unreadForCustomer: true });
-        showToast("✅ Payment confirmed! Booking is now open for Artists.");
+        showToast("✅ Payment verified! Booking moved to New (open for Artists).");
       }));
       box.querySelectorAll("button[data-reject-pay]").forEach((btn) => btn.addEventListener("click", async () => {
         if (!confirm("Reject this payment and cancel the booking?")) return;
@@ -6101,8 +6193,7 @@
             } else {
               await finalizeBookingCompletion(id, "studio");
             }
-            adminBookingStage = "done";
-            document.querySelectorAll("#adminBookingStageTabs .bk-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.bkStage === "done"));
+            setAdminBookingStageUI("done");
           } else if (act === "cancelled") {
             if (!confirm("Are you sure you want to cancel this booking?")) return;
             await updateDoc(doc(BOOKINGS_COL, id), { status: "cancelled", seenByAdmin: true, unreadForCustomer: true }); showToast("❌ Booking cancelled");
@@ -6719,7 +6810,7 @@
       updateStickyBarVisibility();
     }, { passive: true });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=33").then((r) => r.update()).catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=34").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
