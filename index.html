@@ -7311,32 +7311,36 @@
       });
     }
 
-    function syncPublicArtistsForAdmin(usersList) {
-      if (currentRole !== "admin" || !Array.isArray(usersList)) return;
-      usersList.forEach((u) => {
+        function syncPublicArtistsForAdmin(usersList) {
+      if (currentRole !== "admin" || !Array.isArray(usersList) || !navigator.onLine) return;
+      usersList.forEach(async (u) => {
         if (!u || u.role !== "artist" || !u.uid) return;
         if (syncedPublicArtistUids.has(u.uid)) return;
-        const exists = publicArtists.some((p) => p.uid === u.uid || p.id === u.uid);
-        if (exists) { syncedPublicArtistUids.add(u.uid); return; }
+        if (publicArtists.some((p) => p.uid === u.uid || p.id === u.uid)) {
+          syncedPublicArtistUids.add(u.uid);
+          return;
+        }
         syncedPublicArtistUids.add(u.uid);
-        const sid = formatShortUserId("artist", u.shortId || "", u.uid);
-        setDoc(doc(ARTISTS_PUBLIC_COL, u.uid), {
-          uid: u.uid,
-          shortId: sid,
-          name: u.name || (u.email || "Artist").split("@")[0],
-          photo: "",
-          specialty: "Bridal & Party Makeup",
-          experienceYears: 0,
-          location: "Rajajipuram, Lucknow",
-          bio: "",
-          portfolio: [],
-          visibleOnHome: true,
-          available: true,
-          allowArtistEdit: true,
-          manualRank: 0,
-          completedCount: 0,
-          updatedAt: serverTimestamp()
-        }, { merge: true }).catch(() => { syncedPublicArtistUids.delete(u.uid); });
+        try {
+          const artRef = doc(ARTISTS_PUBLIC_COL, u.uid);
+          const snap = await getDoc(artRef);
+          if (snap.exists()) return;
+          if (snap.metadata?.fromCache) { syncedPublicArtistUids.delete(u.uid); return; }
+          const sid = formatShortUserId("artist", u.shortId || "", u.uid);
+          await setDoc(artRef, {
+            uid: u.uid,
+            shortId: sid,
+            name: u.name || (u.email || "Artist").split("@")[0],
+            specialty: "Bridal & Party Makeup",
+            location: "Rajajipuram, Lucknow",
+            visibleOnHome: true,
+            available: true,
+            allowArtistEdit: true,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (err) {
+          syncedPublicArtistUids.delete(u.uid);
+        }
       });
     }
 
@@ -7689,7 +7693,7 @@
       e.target.value = "";
     });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=36").then((r) => r.update()).catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=37").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
