@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Surika's Glam Up UI v36 — Artist Showcase, Portfolio, Direct Booking & User ID Login -->
+<!-- Surika's Glam Up UI v38 — Luxury Makeup Studio Branding -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -22,7 +22,7 @@
 
   <!-- Google Search Site Name, Logo & Description -->
   <meta name="application-name" content="Surika's Glam Up" />
-  <meta name="description" content="Surika's Glam Up by Samarthika - Bridal HD Makeup, Party Makeup, Facial, Hair Spa & Beauty Parlour Online Appointment Booking." />
+  <meta name="description" content="Surika's Glam Up - Luxury Makeup Studio. Bridal HD Makeup, Party Makeup, Facial, Hair Spa & Beauty Parlour Online Appointment Booking." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Surika's Glam Up" />
   <meta property="og:title" content="Surika's Glam Up - Beauty Parlour & Makeup Studio" />
@@ -36,7 +36,7 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Surika's Glam Up",
-    "alternateName": ["Surikas Glam Up", "Surika's Glam Up by Samarthika", "app.surikasglamup.workers.dev"],
+    "alternateName": ["Surikas Glam Up", "Surika's Glam Up Luxury Makeup Studio", "app.surikasglamup.workers.dev"],
     "url": "https://app.surikasglamup.workers.dev/"
   }
   </script>
@@ -403,8 +403,9 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .brand-tagline {
-      margin: 2px 0 0; font-size: 0.6rem; letter-spacing: 0.24em;
+      margin: 2px 0 0; font-size: 0.54rem; letter-spacing: 0.14em;
       text-transform: uppercase; color: var(--text-muted); font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .header-actions {
       display: flex; align-items: center; gap: 6px; flex-shrink: 0;
@@ -2330,7 +2331,7 @@
       <button type="button" class="auth-close-btn" id="closeAuthModalBtn" title="Continue Browsing">✕</button>
       <img src="icon-512.png" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://app.surikasglamup.workers.dev/icon-512.png';}" alt="Logo" class="auth-logo" />
       <h1 style="margin: 0; font-size: 1.68rem; color: var(--gold-light);">Surika's Glam Up</h1>
-      <div class="auth-sub">By Samarthika • Makeup Studio</div>
+      <div class="auth-sub">Luxury Makeup Studio</div>
 
       <div class="auth-perks-strip" aria-label="Member benefits">
         <span>
@@ -2395,7 +2396,7 @@
             <img src="icon-192.png" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://app.surikasglamup.workers.dev/icon-192.png';}" alt="Logo" class="header-logo" />
             <div style="min-width:0;">
               <h1 class="brand-title">Surika's Glam Up</h1>
-              <p class="brand-tagline">By Samarthika</p>
+              <p class="brand-tagline">Luxury Makeup Studio</p>
             </div>
           </div>
           <div class="header-actions">
@@ -3764,7 +3765,7 @@
         <div class="sig-hero-card" id="sigHeroCard">
           <div class="sig-hero-visual">
             <div class="sig-hero-inner">
-              <div class="sig-hero-kicker">Samarthika's Studio</div>
+              <div class="sig-hero-kicker">Luxury Makeup Studio</div>
               <h2 class="sig-hero-title">Timeless<br />Bridal &amp; Glam</h2>
               <p class="sig-hero-desc">HD makeup, hair &amp; draping crafted to last all day.</p>
               <div class="sig-hero-rating">
@@ -6851,7 +6852,7 @@
       updateCustomerWalletUI(userData); renderAddonsGrid(); recalculateBookingSummary();
     }
     $("copyRefLinkBtn")?.addEventListener("click", async () => { const link = $("custReferralLinkInput")?.value || ""; if (!link) return; try { await navigator.clipboard.writeText(link); } catch (e) { $("custReferralLinkInput").select(); document.execCommand("copy"); } showToast("Referral link copied"); });
-    $("shareRefWhatsappBtn")?.addEventListener("click", () => { window.open(`https://wa.me/?text=${encodeURIComponent(`Book your beauty appointment at Surika's Glam Up by Samarthika and earn Welcome Bonus Coins.\nJoin here: ${$("custReferralLinkInput")?.value || ""}`)}`, "_blank"); });
+    $("shareRefWhatsappBtn")?.addEventListener("click", () => { window.open(`https://wa.me/?text=${encodeURIComponent(`Book your beauty appointment at Surika's Glam Up — Luxury Makeup Studio and earn Welcome Bonus Coins.\nJoin here: ${$("custReferralLinkInput")?.value || ""}`)}`, "_blank"); });
     $("custChangePassForm")?.addEventListener("submit", async (e) => {
       e.preventDefault(); if (!auth.currentUser || !auth.currentUser.email) return;
       const btn = $("custChangePassBtn"); btn.disabled = true;
@@ -7701,7 +7702,7 @@
       e.target.value = "";
     });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=37").then((r) => r.update()).catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=38").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
