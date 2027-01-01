@@ -2362,7 +2362,7 @@
       .sig-hero-cta-primary { padding: 11px 22px; font-size: 0.82rem; }
       .sig-hero-cta-secondary { padding: 10px 18px; font-size: 0.8rem; }
       .sig-hero-trust { font-size: 0.72rem; padding: 10px 22px; justify-content: space-evenly; }
-      .bottom-nav { bottom: 12px; padding: 7px 10px; }
+      font-sizeottom-nav { bottom: 12px; padding: 7px 10px; }
       #stickyBookingBar { bottom: 86px; }
     }
 
@@ -2536,16 +2536,23 @@
 
       <!-- ADMIN TAB 1: DASHBOARD -->
       <section id="view-dashboard" class="tab-view">
-        <div class="card" style="padding: 13px 16px;">
-          <label for="monthPicker" style="margin-bottom:5px;">📅 Select Month</label>
-          <input type="month" id="monthPicker" />
+                <div class="card" style="padding: 13px 16px;">
+          <div id="dashRangeTabs" style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px;">
+            <button type="button" id="dashModeMonthBtn" style="background:rgba(255,255,255,0.05); color:var(--text-muted); border:1px solid var(--border); padding:9px 6px; border-radius:10px; font-weight:600; font-size:0.78rem; cursor:pointer; font-family:inherit;">📅 Month</button>
+            <button type="button" id="dashModeYearBtn" style="background:rgba(255,255,255,0.05); color:var(--text-muted); border:1px solid var(--border); padding:9px 6px; border-radius:10px; font-weight:600; font-size:0.78rem; cursor:pointer; font-family:inherit;">📆 Year</button>
+            <button type="button" id="dashModeAllBtn" style="background:var(--pink-grad); color:#FFF; border:none; box-shadow:var(--pink-glow); padding:9px 6px; border-radius:10px; font-weight:600; font-size:0.78rem; cursor:pointer; font-family:inherit;">∞ All Time</button>
+          </div>
+          <div id="dashMonthPickerWrap" style="display:none; margin-top:10px;">
+            <label for="monthPicker" id="dashPickerLabel" style="margin-bottom:5px;">📅 Select Month</label>
+            <input type="month" id="monthPicker" />
+          </div>
         </div>
 
         <div class="stats-grid">
           <div class="stat-card income">
             <div class="stat-label">💰 Net Studio Income</div>
             <div class="stat-value" id="statIncome">₹0</div>
-            <div style="font-size:0.67rem; opacity:0.82; margin-top:2px;">Commission excluded</div>
+            <div font-sizent-size:0.67rem; opacity:0.82; margin-top:2px;">Commission excluded</div>
           </div>
           <div class="stat-card expense">
             <div class="stat-label">🧾 Total Expense</div>
@@ -2589,7 +2596,7 @@
         </div>
 
         <div class="card">
-          <h3 class="card-title">📊 Income vs Expense (Selected Month)</h3>
+              <h3 class="card-title" id="dashCompTitle">📊 Income vs Expense (All Time)</h3>
           <div class="bar-row">
             <div class="bar-meta"><span>💰 Net Income</span><span id="compIncText">₹0</span></div>
             <div class="bar-track"><div class="bar-fill" id="compIncBar" style="width:0%; background: var(--income);"></div></div>
@@ -7080,6 +7087,7 @@
         const du = allUsers.find((x) => x.uid === cb.value);
         if (du?.shortId) batch.delete(doc(LOGIN_IDS_COL, String(du.shortId).toUpperCase()));
         batch.delete(doc(USERS_COL, cb.value));
+        batch.delete(doc(ARTISTS_PUBLIC_COL, cb.value));
       });
       await batch.commit();
       if ($("selectAllUsersCb")) $("selectAllUsersCb").checked = false; updateBulkDeleteUI(); showToast(`🗑 Deleted ${checked.length} accounts!`);
@@ -7139,7 +7147,8 @@
         const delUser = allUsers.find((x) => x.uid === btn.dataset.delUid);
         if (delUser?.shortId) await deleteDoc(doc(LOGIN_IDS_COL, String(delUser.shortId).toUpperCase())).catch(() => {});
         await deleteDoc(doc(USERS_COL, btn.dataset.delUid)); showToast("🗑 User deleted!");
-        window.open("https://console.firebase.google.com/project/surika-s-glam-up/authentication/users", "_blank");
+        await deleteDoc(doc(ARTISTS_PUBLIC_COL, btn.daaawaitlUid)).catch(() => {});
+        window.open("https://console.firebase.awaite.com/project/surika-s-glam-up/authentication/users", "_blank");
       }));
     }
 
@@ -7406,43 +7415,87 @@
       await addDoc(ENTRIES_COL, { type: currentEntryType, amount, category, date, mode, note, createdAt: serverTimestamp(), createdBy: currentUser?.email || "" }).catch(() => showToast("❌ Failed to save entry"));
     });
 
+        let dashRangeMode = "all"; // Default: "all" | "year" | "month"
+    function setDashRangeUI(mode) {
+      dashRangeMode = mode;
+      const mBtn = $("dashModeMonthBtn"), yBtn = $("dashModeYearBtn"), aBtn = $("dashModeAllBtn");
+      const activeStyle = "background:var(--pink-grad); color:#FFF; border:none; box-shadow:var(--pink-glow);";
+      const idleStyle = "background:rgba(255,255,255,0.05); color:var(--text-muted); border:1px solid var(--border);";
+      if (mBtn) mBtn.style.cssText = (mode === "month" ? activeStyle : idleStyle) + "padding:9px 6px; border-radius:10px; font-weight:600; font-size:0.78rem; cursor:pointer; font-family:inherit;";
+      if (yBtn) yBtn.style.cssText = (mode === "year" ? activeStyle : idleStyle) + "padding:9px 6px; border-radius:10px; font-weight:600; font-size:0.78rem; cursor:pointer; font-family:inherit;";
+      if (aBtn) aBtn.style.cssText = (mode === "all" ? activeStyle : idleStyle) + "padding:9px 6px; border-radius:10px; font-weight:600; font-size:0.78rem; cursor:pointer; font-family:inherit;";
+      if ($("dashMonthPickerWrap")) $("dashMonthPickerWrap").style.display = mode === "all" ? "none" : "block";
+      if ($("dashPickerLabel")) $("dashPickerLabel").textContent = mode === "year" ? "📆 Select Year (via Month)" : "📅 Select Month";
+      renderDashboard();
+    }
+    $("dashModeMonthBtn")?.addEventListener("click", () => setDashRangeUI("month"));
+    $("dashModeYearBtn")?.addEventListener("click", () => setDashRangeUI("year"));
+    $("dashModeAllBtn")?.addEventListener("click", () => setDashRangeUI("all"));
     $("monthPicker").addEventListener("change", renderDashboard);
+
     function renderDashboard() {
       const selectedMonth = $("monthPicker").value || getCurrentMonthStr(), selectedYear = selectedMonth.slice(0, 4), today = getTodayStr();
-      let monthInc = 0, monthExp = 0, todayInc = 0, todayExp = 0, monthArtistNetShare = 0, monthArtistBkCount = 0;
+      const rangeLabel = dashRangeMode === "all" ? "All Time" : dashRangeMode === "year" ? `Year ${selectedYear}` : `Selected Month`;
+      const artistPeriodTxt = dashRangeMode === "all" ? "All Time" : dashRangeMode === "year" ? `in ${selectedYear}` : "this month";
+      if ($("dashCompTitle")) $("dashCompTitle").textContent = `📊 Income vs Expense (${rangeLabel})`;
+      let rangeInc = 0, rangeExp = 0, todayInc = 0, todayExp = 0, rangeArtistNetShare = 0, rangeArtistBkCount = 0;
       const expByCat = {}, incByCat = {}, yrMonthlyInc = new Array(12).fill(0), yrMonthlyExp = new Array(12).fill(0);
       let yrTotalInc = 0, yrTotalExp = 0;
       for (const item of entries) {
         const amt = Number(item.amount) || 0, d = String(item.date || "");
         if (d === today) { if (item.type === "income") todayInc += amt; else todayExp += amt; }
-        if (d.startsWith(selectedMonth)) {
-          if (item.type === "income") { monthInc += amt; incByCat[item.category] = (incByCat[item.category] || 0) + amt; if (item.sourceType === "artist_booking" || String(item.note || "").startsWith("Artist Booking")) { monthArtistNetShare += amt; monthArtistBkCount += 1; } }
-          else { monthExp += amt; expByCat[item.category] = (expByCat[item.category] || 0) + amt; }
+        const inRange = dashRangeMode === "all" ? true : dashRangeMode === "year" ? d.startsWith(selectedYear) : d.startsWith(selectedMonth);
+        if (inRange) {
+          if (item.type === "income") {
+            rangeInc += amt;
+            incByCat[item.category] = (incByCat[item.category] || 0) + amt;
+            if (item.sourceType === "artist_booking" || String(item.note || "").startsWith("Artist Booking")) {
+              rangeArtistNetShare += amt;
+              rangeArtistBkCount += 1;
+            }
+          } else {
+            rangeExp += amt;
+            expByCat[item.category] = (expByCat[item.category] || 0) + amt;
+          }
         }
-        if (d.startsWith(selectedYear)) { const mIdx = parseInt(d.slice(5, 7), 10) - 1; if (mIdx >= 0 && mIdx < 12) { if (item.type === "income") { yrMonthlyInc[mIdx] += amt; yrTotalInc += amt; } else { yrMonthlyExp[mIdx] += amt; yrTotalExp += amt; } } }
+        if (d.startsWith(selectedYear)) {
+          const mIdx = parseInt(d.slice(5, 7), 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) {
+            if (item.type === "income") { yrMonthlyInc[mIdx] += amt; yrTotalInc += amt; }
+            else { yrMonthlyExp[mIdx] += amt; yrTotalExp += amt; }
+          }
+        }
       }
-      $("statIncome").textContent = formatINR(monthInc); $("statExpense").textContent = formatINR(monthExp);
-      if ($("statArtistShare")) $("statArtistShare").textContent = formatINR(monthArtistNetShare);
-      if ($("statArtistSubtext")) $("statArtistSubtext").textContent = `${monthArtistBkCount} Artist Bookings this month • Tap to manage payouts →`;
-      const net = monthInc - monthExp, netCard = $("netCard");
-      if (net >= 0) { netCard.className = "stat-card profit"; $("netLabel").textContent = "✨ Net Studio Profit"; $("statNet").textContent = formatINR(net); }
-      else { netCard.className = "stat-card loss"; $("netLabel").textContent = "⚠️ Net Studio Loss"; $("statNet").textContent = "-" + formatINR(Math.abs(net)); }
-      $("todayIncome").textContent = `Income: ${formatINR(todayInc)}`; $("todayExpense").textContent = `Expense: ${formatINR(todayExp)}`;
-      const maxComp = Math.max(monthInc, monthExp, 1);
-      $("compIncText").textContent = formatINR(monthInc); $("compExpText").textContent = formatINR(monthExp);
-      $("compIncBar").style.width = `${(monthInc / maxComp) * 100}%`; $("compExpBar").style.width = `${(monthExp / maxComp) * 100}%`;
-      renderCategoryBreakdown("expenseBreakdown", expByCat, monthExp, ["#F43F75", "#DB2777", "#F472B6", "#BE185D", "#FB7185", "#9D174D"]);
-      renderCategoryBreakdown("incomeBreakdown", incByCat, monthInc, ["#34D399", "#10B981", "#6EE7B7", "#059669", "#2DD4BF", "#A7F3D0"]);
+      $("statIncome").textContent = formatINR(rangeInc);
+      $("statExpense").textContent = formatINR(rangeExp);
+      if ($("statArtistShare")) $("statArtistShare").textContent = formatINR(rangeArtistNetShare);
+      if ($("statArtistSubtext")) $("statArtistSubtext").textContent = `${rangeArtistBkCount} Artist Bookings ${artistPeriodTxt} • Tap to manage payouts →`;
+      const net = rangeInc - rangeExp, netCard = $("netCard");
+      if (net >= 0) { netCard.className = "stat-card profit"; $("netLabel").textContent = `✨ Net Studio Profit (${rangeLabel})`; $("statNet").textContent = formatINR(net); }
+      else { netCard.className = "stat-card loss"; $("netLabel").textContent = `⚠️ Net Studio Loss (${rangeLabel})`; $("statNet").textContent = "-" + formatINR(Math.abs(net)); }
+      $("todayIncome").textContent = `Income: ${formatINR(todayInc)}`;
+      $("todayExpense").textContent = `Expense: ${formatINR(todayExp)}`;
+      const maxComp = Math.max(rangeInc, rangeExp, 1);
+      $("compIncText").textContent = formatINR(rangeInc);
+      $("compExpText").textContent = formatINR(rangeExp);
+      $("compIncBar").style.width = `${(rangeInc / maxComp) * 100}%`;
+      $("compExpBar").style.width = `${(rangeExp / maxComp) * 100}%`;
+      renderCategoryBreakdown("expenseBreakdown", expByCat, rangeExp, ["#F43F75", "#DB2777", "#F472B6", "#BE185D", "#FB7185", "#9D174D"]);
+      renderCategoryBreakdown("incomeBreakdown", incByCat, rangeInc, ["#34D399", "#10B981", "#6EE7B7", "#059669", "#2DD4BF", "#A7F3D0"]);
       $("chartYearLabel").textContent = selectedYear;
       const maxMonthVal = Math.max(...yrMonthlyInc, ...yrMonthlyExp, 1);
       $("yearChart").innerHTML = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m, i) => `<div class="month-col"><div class="month-bars"><div class="m-bar in" style="height:${Math.round((yrMonthlyInc[i] / maxMonthVal) * 100)}%"></div><div class="m-bar ex" style="height:${Math.round((yrMonthlyExp[i] / maxMonthVal) * 100)}%"></div></div><div class="m-label">${m}</div></div>`).join("");
-      $("yrIncome").textContent = formatINR(yrTotalInc); $("yrExpense").textContent = formatINR(yrTotalExp);
-      const yrNet = yrTotalInc - yrTotalExp; $("yrNetLabel").textContent = yrNet >= 0 ? "Annual Profit" : "Annual Loss"; $("yrNet").style.color = yrNet >= 0 ? "var(--gold-light)" : "var(--loss)"; $("yrNet").textContent = (yrNet < 0 ? "-" : "") + formatINR(Math.abs(yrNet));
+      $("yrIncome").textContent = formatINR(yrTotalInc);
+      $("yrExpense").textContent = formatINR(yrTotalExp);
+      const yrNet = yrTotalInc - yrTotalExp;
+      $("yrNetLabel").textContent = yrNet >= 0 ? "Annual Profit" : "Annual Loss";
+      $("yrNet").style.color = yrNet >= 0 ? "var(--gold-light)" : "var(--loss)";
+      $("yrNet").textContent = (yrNet < 0 ? "-" : "") + formatINR(Math.abs(yrNet));
     }
 
     function renderCategoryBreakdown(id, mapObj, total, palette) {
       const box = $(id), sorted = Object.entries(mapObj).sort((a, b) => b[1] - a[1]);
-      if (!sorted.length || total <= 0) { box.innerHTML = `<div class="empty-state">No records for this month.</div>`; return; }
+      if (!sorted.length || total <= 0) { box.innerHTML = `<div class="empty-state">No records for this ${dashRangeMode === "all" ? "period" : dashRangeMode}.</div>`; return; }
       box.innerHTML = sorted.map(([cat, amt], i) => `<div class="bar-row"><div class="bar-meta"><span>${escapeHTML(cat)}</span><span>${formatINR(amt)} (${Math.round((amt / total) * 100)}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((amt / total) * 100)}%; background:${palette[i % palette.length]};"></div></div></div>`).join("");
     }
 
@@ -8001,7 +8054,7 @@
       e.target.value = "";
     });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=39").then((r) => r.update()).catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=40").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
