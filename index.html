@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Surika's Glam Up UI v38 — Luxury Makeup Studio Branding -->
+<!-- Surika's Glam Up UI v39 — Customer & Live-Camera Artist Sign Up + Seamless Dark Splash -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -204,23 +204,34 @@
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-ring {
       position: relative;
-      padding: 8px;
+      width: 146px; height: 146px;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, rgba(212, 175, 55, 0.9), rgba(233, 30, 99, 0.25), rgba(243, 220, 148, 0.95), rgba(233, 30, 99, 0.18), rgba(212, 175, 55, 0.9));
-      box-shadow: 0 0 60px rgba(212, 175, 55, 0.22), 0 0 90px rgba(233, 30, 99, 0.16);
-      animation: splashSpin 6s linear infinite;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 60px rgba(212, 175, 55, 0.24), 0 0 90px rgba(233, 30, 99, 0.16);
+      animation: splashZoom 0.75s var(--ease) forwards;
+    }
+    .splash-ring::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 5px;
+      background: conic-gradient(from 0deg, rgba(212, 175, 55, 0.95), rgba(233, 30, 99, 0.28), rgba(243, 220, 148, 0.98), rgba(233, 30, 99, 0.2), rgba(212, 175, 55, 0.95));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      animation: splashSpin 4.5s linear infinite;
     }
     .splash-logo {
+      position: relative; z-index: 1;
       display: block;
-      width: 126px; height: 126px; border-radius: 50%; object-fit: cover;
-      border: 4px solid #09080C;
-      background: #FFFFFF;
-      animation: splashCounterSpin 6s linear infinite, splashZoom 1s var(--ease) forwards;
+      width: 132px; height: 132px; border-radius: 50%; object-fit: contain;
+      background: transparent;
     }
     @keyframes splashSpin { to { transform: rotate(360deg); } }
-    @keyframes splashCounterSpin { to { transform: rotate(-360deg); } }
     @keyframes splashZoom {
-      0% { transform: scale(0.84); opacity: 0; }
+      0% { transform: scale(0.86); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .splash-title {
@@ -362,6 +373,58 @@
       font-size: 0.7rem;
       color: var(--text-dim);
       line-height: 1.45;
+    }
+
+    /* Side-by-side Customer / Artist Sign Up Selector & Live Camera */
+    .signup-role-tabs {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+      margin: -6px 0 15px;
+    }
+    .signup-role-btn {
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-family: inherit; font-size: 0.78rem; font-weight: 600;
+      padding: 10px 8px; border-radius: 12px; cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .signup-role-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(233, 30, 99, 0.16));
+      border-color: var(--gold-dark);
+      color: var(--gold-light);
+      box-shadow: 0 6px 18px -8px rgba(212, 175, 55, 0.4);
+    }
+    .equip-cam-box {
+      border: 1px dashed rgba(212, 175, 55, 0.42);
+      background: rgba(212, 175, 55, 0.05);
+      border-radius: 14px; padding: 11px; text-align: center;
+    }
+    .equip-video-wrap {
+      display: none; flex-direction: column; gap: 8px; margin-top: 8px;
+    }
+    .equip-video-wrap video {
+      width: 100%; max-height: 220px; border-radius: 12px;
+      background: #000; object-fit: cover;
+      border: 1px solid var(--border-gold);
+    }
+    .equip-preview-img {
+      width: 100%; max-height: 170px; object-fit: cover;
+      border-radius: 11px; border: 1px solid rgba(52, 211, 153, 0.45);
+      margin-top: 8px; display: block;
+    }
+    .signup-port-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px;
+    }
+    .signup-port-thumb {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 9px; overflow: hidden;
+      border: 1px solid var(--border-strong); background: #0E0B12;
+    }
+    .signup-port-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .signup-port-thumb button {
+      position: absolute; top: 3px; right: 3px; width: 19px; height: 19px;
+      border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.78);
+      color: #FFF; font-size: 0.65rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
     }
 
     /* ================= APP SHELL & HEADER ================= */
@@ -2357,23 +2420,71 @@
         <button type="button" class="auth-tab" id="tabSignupMode">Create Account</button>
       </div>
 
+      <div class="signup-role-tabs" id="signupRoleTabs" style="display:none;">
+        <button type="button" class="signup-role-btn active" id="signupRoleCustBtn">👤 Customer</button>
+        <button type="button" class="signup-role-btn" id="signupRoleArtBtn">💄 Artist Sign Up</button>
+      </div>
+
       <form id="authForm">
         <div class="field-group" id="signupNameGroup" style="display:none;">
-          <label for="authName">Full Name</label>
+          <label for="authName">Full Name *</label>
           <input type="text" id="authName" placeholder="e.g. Priya Sharma" />
         </div>
         <div class="field-group" id="signupPhoneGroup" style="display:none;">
-          <label for="authPhone">Mobile Number</label>
+          <label for="authPhone">Mobile Number *</label>
           <input type="tel" id="authPhone" placeholder="10-digit mobile number" maxlength="15" />
         </div>
         <div class="field-group">
-          <label for="authEmail">Email Address or User ID</label>
+          <label for="authEmail" id="authEmailLabel">Email Address or User ID</label>
           <input type="text" id="authEmail" placeholder="you@example.com or C0015" required autocomplete="username" />
         </div>
         <div class="field-group">
-          <label for="authPass">Password (min 6 characters)</label>
+          <label for="authPass">Password (min 6 characters) *</label>
           <input type="password" id="authPass" placeholder="Enter your password" minlength="6" required autocomplete="current-password" />
         </div>
+
+        <div id="artistSignupExtraFields" style="display:none; text-align:left;">
+          <div class="field-group">
+            <label for="artSignupSpecialty">Work / Specialty *</label>
+            <input type="text" id="artSignupSpecialty" placeholder="e.g. Bridal HD, Party Makeup, Hairstyle, Mehendi" />
+          </div>
+          <div class="field-group">
+            <label for="artSignupExp">Working Experience (Years) *</label>
+            <input type="number" id="artSignupExp" min="0" max="50" step="0.5" placeholder="e.g. 3" />
+          </div>
+          <div class="field-group">
+            <label>📷 Working Equipment Live Photo * <span style="color:var(--pink-soft); font-size:0.7rem;">(Camera Only)</span></label>
+            <div class="equip-cam-box">
+              <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:8px;">Apne makeup kit / tools ki <strong>live camera photo</strong> click karein (sirf Admin verification ke liye).</div>
+              <div style="display:flex; gap:7px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn-sm btn-rose-gold" id="openArtistCamBtn">📷 Open Live Camera</button>
+                <button type="button" class="btn-sm btn-purple" id="retakeArtistEquipBtn" style="display:none;">🔄 Retake Photo</button>
+              </div>
+              <div id="artistCamFallbackWrap" style="display:none; margin-top:8px;">
+                <div style="font-size:0.7rem; color:var(--warn); margin-bottom:5px;">Live camera preview blocked — niche button se camera kholkar click karein:</div>
+                <input type="file" id="artistEquipCamFallbackInput" accept="image/*" capture="environment" style="font-size:0.78rem; padding:8px;" />
+              </div>
+              <div class="equip-video-wrap" id="artistCamVideoWrap">
+                <video id="artistCamVideo" autoplay playsinline muted></video>
+                <div style="display:flex; gap:6px; justify-content:center;">
+                  <button type="button" class="btn-sm btn-green" id="captureArtistEquipBtn" style="flex:1;">📸 Capture Photo</button>
+                  <button type="button" class="btn-sm btn-purple" id="flipArtistCamBtn">🔄 Flip</button>
+                  <button type="button" class="btn-sm btn-red" id="cancelArtistCamBtn">✕</button>
+                </div>
+              </div>
+              <div id="artistEquipPreviewWrap" style="display:none;">
+                <img id="artistEquipPreviewImg" class="equip-preview-img" alt="Equipment Live Photo" />
+                <div style="font-size:0.71rem; color:var(--income); font-weight:600; margin-top:5px;">✅ Live equipment photo captured</div>
+              </div>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="artSignupPortInput">🖼 Work Photos (Optional • Gallery • Max 4)</label>
+            <input type="file" id="artSignupPortInput" accept="image/*" multiple style="font-size:0.8rem; padding:9px;" />
+            <div class="signup-port-grid" id="artSignupPortGrid"></div>
+          </div>
+        </div>
+
         <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
         <div id="authError" class="err-msg"></div>
 
@@ -4813,7 +4924,57 @@
       if (defaultToSignup) $("tabSignupMode").click();
       else $("tabLoginMode").click();
     }
+    let signupRoleMode = "customer";
+    let artistSignupEquipB64 = "";
+    let artistSignupPortfolio = [];
+    let artistCamStream = null;
+    let artistCamFacing = "environment";
+
+    function stopArtistSignupCamera() {
+      if (artistCamStream) {
+        try { artistCamStream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+        artistCamStream = null;
+      }
+      if ($("artistCamVideo")) $("artistCamVideo").srcObject = null;
+      if ($("artistCamVideoWrap")) $("artistCamVideoWrap").style.display = "none";
+    }
+    function resetArtistSignupMedia() {
+      stopArtistSignupCamera();
+      artistSignupEquipB64 = "";
+      artistSignupPortfolio = [];
+      if ($("artistEquipPreviewWrap")) $("artistEquipPreviewWrap").style.display = "none";
+      if ($("artistEquipPreviewImg")) $("artistEquipPreviewImg").src = "";
+      if ($("retakeArtistEquipBtn")) $("retakeArtistEquipBtn").style.display = "none";
+      if ($("openArtistCamBtn")) $("openArtistCamBtn").style.display = "inline-block";
+      if ($("artistCamFallbackWrap")) $("artistCamFallbackWrap").style.display = "none";
+      if ($("artistEquipCamFallbackInput")) $("artistEquipCamFallbackInput").value = "";
+      if ($("artSignupPortInput")) $("artSignupPortInput").value = "";
+      renderArtistSignupPortGrid();
+    }
+    function renderArtistSignupPortGrid() {
+      const g = $("artSignupPortGrid"); if (!g) return;
+      if (!artistSignupPortfolio.length) { g.innerHTML = ""; return; }
+      g.innerHTML = artistSignupPortfolio.map((p, i) => `<div class="signup-port-thumb"><img src="${p.image}" alt="Work" /><button type="button" data-del-sp="${i}" title="Remove">✕</button></div>`).join("");
+      g.querySelectorAll("button[data-del-sp]").forEach((b) => b.addEventListener("click", () => {
+        artistSignupPortfolio.splice(Number(b.dataset.delSp), 1);
+        renderArtistSignupPortGrid();
+      }));
+    }
+    function applySignupRoleUI() {
+      const isArt = isSignupMode && signupRoleMode === "artist";
+      if ($("signupRoleTabs")) $("signupRoleTabs").style.display = isSignupMode ? "grid" : "none";
+      if ($("signupRoleCustBtn")) $("signupRoleCustBtn").classList.toggle("active", signupRoleMode === "customer");
+      if ($("signupRoleArtBtn")) $("signupRoleArtBtn").classList.toggle("active", signupRoleMode === "artist");
+      if ($("artistSignupExtraFields")) $("artistSignupExtraFields").style.display = isArt ? "block" : "none";
+      if ($("referralBannerInSignup")) $("referralBannerInSignup").style.display = (isSignupMode && !isArt && localStorage.getItem("surika_ref_uid")) ? "block" : "none";
+      if ($("authEmailLabel")) $("authEmailLabel").textContent = isSignupMode ? "Email Address *" : "Email Address or User ID";
+      if ($("authEmail")) $("authEmail").placeholder = isSignupMode ? "you@example.com" : "you@example.com or C0015";
+      if ($("authSubmitBtn")) $("authSubmitBtn").textContent = !isSignupMode ? "Sign In" : isArt ? "Create Artist Account" : "Create Free Account";
+      if (!isArt) stopArtistSignupCamera();
+      if ($("authError")) $("authError").textContent = "";
+    }
     function closeAuthModal() {
+      stopArtistSignupCamera();
       $("authScreen").style.display = "none";
       pendingBookingAfterAuth = false;
     }
@@ -5153,8 +5314,84 @@
       $("occCancelEditBtn").click(); await saveOccasionsToCloud(); showToast(editId ? "✅ Occasion updated" : "✅ New occasion added");
     });
 
-    $("tabLoginMode").addEventListener("click", () => { isSignupMode = false; $("tabLoginMode").classList.add("active"); $("tabSignupMode").classList.remove("active"); $("signupNameGroup").style.display = "none"; $("signupPhoneGroup").style.display = "none"; $("referralBannerInSignup").style.display = "none"; $("forgotPassWrap").style.display = "block"; $("authSubmitBtn").textContent = "Sign In"; $("authError").textContent = ""; });
-    $("tabSignupMode").addEventListener("click", () => { isSignupMode = true; $("tabSignupMode").classList.add("active"); $("tabLoginMode").classList.remove("active"); $("signupNameGroup").style.display = "block"; $("signupPhoneGroup").style.display = "block"; if (localStorage.getItem("surika_ref_uid")) $("referralBannerInSignup").style.display = "block"; $("forgotPassWrap").style.display = "none"; $("authSubmitBtn").textContent = "Create Free Account"; $("authError").textContent = ""; });
+    $("tabLoginMode").addEventListener("click", () => { isSignupMode = false; stopArtistSignupCamera(); $("tabLoginMode").classList.add("active"); $("tabSignupMode").classList.remove("active"); $("signupNameGroup").style.display = "none"; $("signupPhoneGroup").style.display = "none"; $("forgotPassWrap").style.display = "block"; applySignupRoleUI(); });
+    $("tabSignupMode").addEventListener("click", () => { isSignupMode = true; $("tabSignupMode").classList.add("active"); $("tabLoginMode").classList.remove("active"); $("signupNameGroup").style.display = "block"; $("signupPhoneGroup").style.display = "block"; $("forgotPassWrap").style.display = "none"; applySignupRoleUI(); });
+    $("signupRoleCustBtn")?.addEventListener("click", () => { signupRoleMode = "customer"; applySignupRoleUI(); });
+    $("signupRoleArtBtn")?.addEventListener("click", () => { signupRoleMode = "artist"; applySignupRoleUI(); });
+
+    async function startArtistLiveCamera() {
+      stopArtistSignupCamera();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if ($("artistCamFallbackWrap")) $("artistCamFallbackWrap").style.display = "block";
+        showToast("📷 Use the camera capture button below");
+        return;
+      }
+      try {
+        artistCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: artistCamFacing } }, audio: false });
+        const v = $("artistCamVideo");
+        if (v) { v.srcObject = artistCamStream; await v.play().catch(() => {}); }
+        if ($("artistCamVideoWrap")) $("artistCamVideoWrap").style.display = "flex";
+        if ($("artistCamFallbackWrap")) $("artistCamFallbackWrap").style.display = "none";
+      } catch (err) {
+        if ($("artistCamFallbackWrap")) $("artistCamFallbackWrap").style.display = "block";
+        showToast("⚠️ Camera permission denied — use camera button below");
+      }
+    }
+    $("openArtistCamBtn")?.addEventListener("click", startArtistLiveCamera);
+    $("retakeArtistEquipBtn")?.addEventListener("click", () => {
+      artistSignupEquipB64 = "";
+      if ($("artistEquipPreviewWrap")) $("artistEquipPreviewWrap").style.display = "none";
+      if ($("retakeArtistEquipBtn")) $("retakeArtistEquipBtn").style.display = "none";
+      if ($("openArtistCamBtn")) $("openArtistCamBtn").style.display = "inline-block";
+      startArtistLiveCamera();
+    });
+    $("flipArtistCamBtn")?.addEventListener("click", () => {
+      artistCamFacing = artistCamFacing === "environment" ? "user" : "environment";
+      startArtistLiveCamera();
+    });
+    $("cancelArtistCamBtn")?.addEventListener("click", stopArtistSignupCamera);
+    $("captureArtistEquipBtn")?.addEventListener("click", () => {
+      const v = $("artistCamVideo");
+      if (!v || !v.videoWidth) { showToast("Camera is still loading..."); return; }
+      const maxDim = 560;
+      let w = v.videoWidth, h = v.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(v, 0, 0, w, h);
+      artistSignupEquipB64 = c.toDataURL("image/jpeg", 0.72);
+      stopArtistSignupCamera();
+      if ($("artistEquipPreviewImg")) $("artistEquipPreviewImg").src = artistSignupEquipB64;
+      if ($("artistEquipPreviewWrap")) $("artistEquipPreviewWrap").style.display = "block";
+      if ($("openArtistCamBtn")) $("openArtistCamBtn").style.display = "none";
+      if ($("retakeArtistEquipBtn")) $("retakeArtistEquipBtn").style.display = "inline-block";
+      showToast("✅ Live equipment photo captured!");
+    });
+    $("artistEquipCamFallbackInput")?.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const b64 = await compressShowcaseImage(f, 560, 0.72);
+      if (!b64) { showToast("⚠️ Could not read camera photo"); return; }
+      artistSignupEquipB64 = b64;
+      if ($("artistEquipPreviewImg")) $("artistEquipPreviewImg").src = b64;
+      if ($("artistEquipPreviewWrap")) $("artistEquipPreviewWrap").style.display = "block";
+      if ($("openArtistCamBtn")) $("openArtistCamBtn").style.display = "none";
+      if ($("retakeArtistEquipBtn")) $("retakeArtistEquipBtn").style.display = "inline-block";
+      if ($("artistCamFallbackWrap")) $("artistCamFallbackWrap").style.display = "none";
+      showToast("✅ Equipment photo captured!");
+    });
+    $("artSignupPortInput")?.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        if (artistSignupPortfolio.length >= 4) { showToast("⚠️ Max 4 photos during signup (add 2 more later)"); break; }
+        const img = await compressShowcaseImage(f, 560, 0.68);
+        if (img) artistSignupPortfolio.push({ id: `p_${Date.now()}_${Math.floor(Math.random()*999)}`, image: img, caption: "", tag: "Bridal", addedAt: Date.now() });
+      }
+      renderArtistSignupPortGrid();
+      e.target.value = "";
+    });
 
     $("forgotPassBtn").addEventListener("click", async () => {
       const rawId = $("authEmail").value.trim(), errBox = $("authError");
@@ -5205,16 +5442,73 @@
       const errBox = $("authError"), btn = $("authSubmitBtn");
       errBox.style.color = "#FF75A0"; errBox.textContent = ""; btn.disabled = true;
       try {
-        if (isSignupMode) {
+        if (isSignupMode && signupRoleMode === "artist") {
+          const email = rawId;
+          const artName = ($("authName").value || "").trim();
+          const artPhone = ($("authPhone").value || "").trim();
+          const artSpec = ($("artSignupSpecialty")?.value || "").trim();
+          const artExpRaw = ($("artSignupExp")?.value || "").trim();
+          const artExp = Math.max(0, Number(artExpRaw) || 0);
+          if (!artName) { errBox.textContent = "Please enter your Full Name."; $("authName")?.focus(); return; }
+          if (artPhone.replace(/\D/g, "").length < 10) { errBox.textContent = "Please enter a valid 10-digit Mobile Number."; $("authPhone")?.focus(); return; }
+          if (!email.includes("@")) { errBox.textContent = "Please enter a valid Email address."; $("authEmail")?.focus(); return; }
+          if (!artSpec) { errBox.textContent = "Please enter your Work / Specialty (e.g. Bridal Makeup)."; $("artSignupSpecialty")?.focus(); return; }
+          if (artExpRaw === "") { errBox.textContent = "Please enter your Working Experience in years."; $("artSignupExp")?.focus(); return; }
+          if (!artistSignupEquipB64 || artistSignupEquipB64.length < 100) {
+            errBox.textContent = "Live Working Equipment photo is mandatory. Please click using Camera.";
+            $("openArtistCamBtn")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          const cfgPre = await getDoc(CONFIG_DOC).catch(() => null);
+          const defComm = cfgPre?.exists() ? Number(cfgPre.data().defaultArtistComm ?? 40) : 40;
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          const shortId = formatShortUserId("artist", "", cred.user.uid);
+          await setDoc(doc(USERS_COL, cred.user.uid), {
+            uid: cred.user.uid,
+            shortId,
+            email,
+            name: artName,
+            phone: artPhone,
+            role: "artist",
+            coins: 0,
+            commissionPct: defComm,
+            specialty: artSpec,
+            experienceYears: artExp,
+            equipmentPhoto: artistSignupEquipB64,
+            equipmentPhotoAt: serverTimestamp(),
+            signupSource: "self_artist",
+            adminVerified: false,
+            createdAt: serverTimestamp()
+          });
+          await syncUserLoginId(shortId, email, cred.user.uid);
+          await setDoc(doc(ARTISTS_PUBLIC_COL, cred.user.uid), {
+            uid: cred.user.uid,
+            shortId,
+            name: artName,
+            specialty: artSpec,
+            experienceYears: artExp,
+            location: "Rajajipuram, Lucknow",
+            bio: "",
+            portfolio: artistSignupPortfolio,
+            visibleOnHome: true,
+            available: true,
+            allowArtistEdit: true,
+            manualRank: 0,
+            completedCount: 0,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          resetArtistSignupMedia();
+          if ($("artSignupSpecialty")) $("artSignupSpecialty").value = "";
+          if ($("artSignupExp")) $("artSignupExp").value = "";
+          showToast(`🎉 Welcome Artist! Your ID: ${shortId}`);
+        } else if (isSignupMode) {
           const email = rawId;
           const cfgPre = await getDoc(CONFIG_DOC).catch(() => null);
           const welcomeBonus = cfgPre?.exists() ? Number(cfgPre.data().welcomeCoins ?? 50) : 50;
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          const oldSnap = await getDocs(query(USERS_COL, where("email", "==", email)));
-          for (const oldDoc of oldSnap.docs) { if (oldDoc.id !== cred.user.uid) await deleteDoc(doc(USERS_COL, oldDoc.id)).catch(() => {}); }
-          const existingCountSnap = await getDocs(USERS_COL).catch(() => null);
-          const nextNum = String(15 + (existingCountSnap ? existingCountSnap.size : 0)).padStart(4, "0");
-          const shortId = `C${nextNum}`;
+          const oldSnap = await getDocs(query(USERS_COL, where("email", "==", email))).catch(() => null);
+          if (oldSnap) { for (const oldDoc of oldSnap.docs) { if (oldDoc.id !== cred.user.uid) await deleteDoc(doc(USERS_COL, oldDoc.id)).catch(() => {}); } }
+          const shortId = formatShortUserId("customer", "", cred.user.uid);
           const savedRef = localStorage.getItem("surika_ref_uid") || "";
           const validRef = (savedRef && savedRef !== cred.user.uid) ? savedRef : "";
           await setDoc(doc(USERS_COL, cred.user.uid), { uid: cred.user.uid, shortId, email, name: name || email.split("@")[0], phone: phone || "", role: "customer", coins: welcomeBonus, referredBy: validRef, referralRewarded: false, adminVerified: true, createdAt: serverTimestamp() });
@@ -5913,12 +6207,16 @@
         const pubDoc = publicArtists.find((p) => p.uid === a.uid || p.id === a.uid) || {};
         const pubStatus = pubDoc.visibleOnHome === false ? "Hidden" : (Number(pubDoc.manualRank) > 0 ? `Rank #${pubDoc.manualRank}` : "Visible");
         const pCnt = Array.isArray(pubDoc.portfolio) ? pubDoc.portfolio.length : 0;
-        return `<div class="artist-quick-item" style="flex-direction:column; align-items:stretch; gap:8px;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div style="min-width:0; flex:1;"><strong style="font-size:0.92rem; color:var(--gold-light); display:block; line-height:1.28;">💄 ${escapeHTML(a.name || "Artist")}</strong><span class="mode-tag" style="margin-top:3px; display:inline-block;">${escapeHTML(artShortId)}</span> <span class="mode-tag" style="margin-top:3px; display:inline-block;">${pubStatus} • ${pCnt}/6 Pics</span></div><div style="display:flex; align-items:center; gap:5px; flex-shrink:0;"><input type="number" id="moreComm_${escapeHTML(a.uid)}" value="${pct}" min="0" max="100" style="width:58px; padding:7px 4px; font-size:0.82rem; border-radius:10px; text-align:center;" /><button type="button" class="btn-sm btn-gold" style="padding:7px 10px;" data-quick-comm-uid="${escapeHTML(a.uid)}">Save %</button></div></div><div style="font-size:0.74rem; color:var(--text-muted); line-height:1.45; border-top:1px solid rgba(255,255,255,0.06); padding-top:7px;"><div>Wallet: ${wBalText}</div><div style="overflow-wrap:anywhere;">${escapeHTML(a.email)}</div></div><div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="button" class="btn-sm btn-green" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-edit-artist-public="${escapeHTML(a.uid)}">🌟 Public Profile</button><button type="button" class="btn-sm btn-rose-gold" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-view-artist-payout="${escapeHTML(a.uid)}">🏦 Bank / UPI</button><button type="button" class="btn-sm btn-purple" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-select-artist-ledger="${escapeHTML(a.uid)}">📊 Settlement</button></div></div>`;
+        const equipTag = a.equipmentPhoto ? ` <span class="mode-tag" style="margin-top:3px; display:inline-block; background:rgba(52,211,153,0.16); color:var(--income);">📸 Kit Photo</span>` : "";
+        const selfTag = a.signupSource === "self_artist" ? ` <span class="mode-tag" style="margin-top:3px; display:inline-block; background:rgba(212,175,55,0.18); color:var(--gold-light);">🆕 Self</span>` : "";
+        const equipBtn = a.equipmentPhoto ? `<button type="button" class="btn-sm btn-gold" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-view-equip-uid="${escapeHTML(a.uid)}">📷 Kit Photo</button>` : "";
+        return `<div class="artist-quick-item" style="flex-direction:column; align-items:stretch; gap:8px;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div style="min-width:0; flex:1;"><strong style="font-size:0.92rem; color:var(--gold-light); display:block; line-height:1.28;">💄 ${escapeHTML(a.name || "Artist")}</strong><span class="mode-tag" style="margin-top:3px; display:inline-block;">${escapeHTML(artShortId)}</span> <span class="mode-tag" style="margin-top:3px; display:inline-block;">${pubStatus} • ${pCnt}/6 Pics</span>${selfTag}${equipTag}</div><div style="display:flex; align-items:center; gap:5px; flex-shrink:0;"><input type="number" id="moreComm_${escapeHTML(a.uid)}" value="${pct}" min="0" max="100" style="width:58px; padding:7px 4px; font-size:0.82rem; border-radius:10px; text-align:center;" /><button type="button" class="btn-sm btn-gold" style="padding:7px 10px;" data-quick-comm-uid="${escapeHTML(a.uid)}">Save %</button></div></div><div style="font-size:0.74rem; color:var(--text-muted); line-height:1.45; border-top:1px solid rgba(255,255,255,0.06); padding-top:7px;"><div>Wallet: ${wBalText}</div><div style="overflow-wrap:anywhere;">${escapeHTML(a.email)}</div></div><div style="display:flex; gap:7px; flex-wrap:wrap;">${equipBtn}<button type="button" class="btn-sm btn-green" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-edit-artist-public="${escapeHTML(a.uid)}">🌟 Public Profile</button><button type="button" class="btn-sm btn-rose-gold" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-view-artist-payout="${escapeHTML(a.uid)}">🏦 Bank / UPI</button><button type="button" class="btn-sm btn-purple" style="flex:1 1 auto; padding:7px 10px; font-size:0.72rem;" data-select-artist-ledger="${escapeHTML(a.uid)}">📊 Settlement</button></div></div>`;
       }).join("");
       moreBox.querySelectorAll("button[data-quick-comm-uid]").forEach((btn) => btn.addEventListener("click", async () => { const uid = btn.dataset.quickCommUid, pct = Math.min(100, Math.max(0, Number(document.getElementById("moreComm_" + uid)?.value) || 0)); await updateDoc(doc(USERS_COL, uid), { commissionPct: pct }); showToast(`💰 Commission saved as ${pct}%!`); }));
       moreBox.querySelectorAll("button[data-select-artist-ledger]").forEach((btn) => btn.addEventListener("click", () => { const sel = $("adminArtistFilterSelect"); if (sel) { sel.value = btn.dataset.selectArtistLedger; } openMoreSubtab("artists", "payouts"); }));
       moreBox.querySelectorAll("button[data-view-artist-payout]").forEach((btn) => btn.addEventListener("click", () => window.openAdminArtistPayoutModal(btn.dataset.viewArtistPayout)));
       moreBox.querySelectorAll("button[data-edit-artist-public]").forEach((btn) => btn.addEventListener("click", () => openAdminEditArtistProfileModal(btn.dataset.editArtistPublic)));
+      moreBox.querySelectorAll("button[data-view-equip-uid]").forEach((btn) => btn.addEventListener("click", () => { const ar = allUsers.find((u) => u.uid === btn.dataset.viewEquipUid); if (ar?.equipmentPhoto) window.openPortfolioLightbox(ar.equipmentPhoto, `${ar.name || "Artist"} — Live Equipment Photo`); }));
     }
 
     $("closeAdmArtPayoutModalBtn")?.addEventListener("click", () => { if ($("adminViewArtistPayoutModal")) $("adminViewArtistPayoutModal").style.display = "none"; });
@@ -6805,10 +7103,11 @@
         const effRole = isSuper || isAdm ? "admin" : isArt ? "artist" : "customer";
         const shortId = formatShortUserId(effRole, u.shortId || "", u.uid);
         const roleTag = isSuper ? `<span class="status-badge st-completed">👑 Super Admin</span>` : isAdm ? `<span class="status-badge st-confirmed">🛡️ Admin</span>` : isArt ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;"><span class="status-badge st-artist">💄 Artist (${artPct}%)</span><input type="number" id="inlineComm_${escapeHTML(u.uid)}" value="${artPct}" min="0" max="100" style="width:66px; padding:4px 7px; font-size:0.78rem; border-radius:8px;" /><button type="button" class="btn-sm btn-gold" style="padding:4px 8px; font-size:0.72rem;" data-save-comm="${escapeHTML(u.uid)}">Save %</button></div>` : "";
-        return `<div class="user-row" style="align-items:flex-start;"><div style="padding-top:4px;">${isSuper ? `👑` : `<input type="checkbox" class="user-select-cb" value="${escapeHTML(u.uid)}" data-email="${escapeHTML(u.email || "")}" style="width:17px; height:17px; accent-color:var(--pink);" />`}</div><div style="min-width:0; flex:1;"><strong style="font-size:0.9rem; display:block;">${escapeHTML(u.name || "User")} <span class="mode-tag">${escapeHTML(shortId)}</span> ${!isAdm && !isArt ? `<span style="color:var(--gold-dark); font-size:0.75rem;">• 🪙 ${Number(u.coins) || 0} Coins</span>` : ""} ${isVer && !isAdm && !isArt ? `<span style="color:var(--income); font-size:0.75rem;"> ✅</span>` : ""}</strong><span style="font-size:0.76rem; color:var(--text-muted); display:block;">${escapeHTML(u.email)}${u.phone ? " • " + escapeHTML(u.phone) : ""}</span>${roleTag ? `<div style="margin-top:4px;">${roleTag}</div>` : ""}<div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:7px;">${!isSuper ? `<button type="button" class="btn-sm btn-gold" data-edit-user="${escapeHTML(u.uid)}">✏️ Edit</button>` : ""}${!isAdm && !isArt ? `<button type="button" class="btn-sm ${isVer ? "btn-red" : "btn-green"}" data-verify-uid="${escapeHTML(u.uid)}" data-verify-val="${!isVer}">${isVer ? "Unverify" : "✅ Verify"}</button>` : ""}${u.email ? `<button type="button" class="btn-sm btn-rose-gold" data-reset-email="${escapeHTML(u.email)}">🔑 Pass Reset</button>` : ""}${!isSuper ? `${isArt ? `<button type="button" class="btn-sm btn-red" data-uid="${escapeHTML(u.uid)}" data-make="customer">Remove Artist</button>` : `<button type="button" class="btn-sm btn-purple" data-uid="${escapeHTML(u.uid)}" data-make="artist">💄 Make Artist</button>`}${isAdm ? `<button type="button" class="btn-sm btn-red" data-uid="${escapeHTML(u.uid)}" data-make="customer">Remove Admin</button>` : `<button type="button" class="btn-sm btn-green" data-uid="${escapeHTML(u.uid)}" data-make="admin">Make Admin</button>`}<button type="button" class="btn-sm btn-red" data-del-uid="${escapeHTML(u.uid)}" data-del-email="${escapeHTML(u.email || "")}">🗑 Delete</button>` : ""}</div></div></div>`;
+        return `<div class="user-row" style="align-items:flex-start;"><div style="padding-top:4px;">${isSuper ? `👑` : `<input type="checkbox" class="user-select-cb" value="${escapeHTML(u.uid)}" data-email="${escapeHTML(u.email || "")}" style="width:17px; height:17px; accent-color:var(--pink);" />`}</div><div style="min-width:0; flex:1;"><strong style="font-size:0.9rem; display:block;">${escapeHTML(u.name || "User")} <span class="mode-tag">${escapeHTML(shortId)}</span> ${!isAdm && !isArt ? `<span style="color:var(--gold-dark); font-size:0.75rem;">• 🪙 ${Number(u.coins) || 0} Coins</span>` : ""} ${isVer && !isAdm && !isArt ? `<span style="color:var(--income); font-size:0.75rem;"> ✅</span>` : ""}</strong><span style="font-size:0.76rem; color:var(--text-muted); display:block;">${escapeHTML(u.email)}${u.phone ? " • " + escapeHTML(u.phone) : ""}</span>${roleTag ? `<div style="margin-top:4px;">${roleTag}</div>` : ""}<div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:7px;">${!isSuper ? `<button type="button" class="btn-sm btn-gold" data-edit-user="${escapeHTML(u.uid)}">✏️ Edit</button>` : ""}${u.equipmentPhoto ? `<button type="button" class="btn-sm btn-purple" data-view-equip-user="${escapeHTML(u.uid)}">📷 Kit Photo</button>` : ""}${!isAdm && !isArt ? `<button type="button" class="btn-sm ${isVer ? "btn-red" : "btn-green"}" data-verify-uid="${escapeHTML(u.uid)}" data-verify-val="${!isVer}">${isVer ? "Unverify" : "✅ Verify"}</button>` : ""}${u.email ? `<button type="button" class="btn-sm btn-rose-gold" data-reset-email="${escapeHTML(u.email)}">🔑 Pass Reset</button>` : ""}${!isSuper ? `${isArt ? `<button type="button" class="btn-sm btn-red" data-uid="${escapeHTML(u.uid)}" data-make="customer">Remove Artist</button>` : `<button type="button" class="btn-sm btn-purple" data-uid="${escapeHTML(u.uid)}" data-make="artist">💄 Make Artist</button>`}${isAdm ? `<button type="button" class="btn-sm btn-red" data-uid="${escapeHTML(u.uid)}" data-make="customer">Remove Admin</button>` : `<button type="button" class="btn-sm btn-green" data-uid="${escapeHTML(u.uid)}" data-make="admin">Make Admin</button>`}<button type="button" class="btn-sm btn-red" data-del-uid="${escapeHTML(u.uid)}" data-del-email="${escapeHTML(u.email || "")}">🗑 Delete</button>` : ""}</div></div></div>`;
       }).join("");
       box.querySelectorAll("button[data-save-comm]").forEach((btn) => btn.addEventListener("click", async () => { const uid = btn.dataset.saveComm, pct = Math.min(100, Math.max(0, Number(document.getElementById("inlineComm_" + uid)?.value) || 0)); await updateDoc(doc(USERS_COL, uid), { commissionPct: pct }); showToast(`💰 Commission saved as ${pct}%!`); }));
       box.querySelectorAll(".user-select-cb").forEach((cb) => cb.addEventListener("change", updateBulkDeleteUI));
+      box.querySelectorAll("button[data-view-equip-user]").forEach((btn) => btn.addEventListener("click", () => { const ar = allUsers.find((u) => u.uid === btn.dataset.viewEquipUser); if (ar?.equipmentPhoto) window.openPortfolioLightbox(ar.equipmentPhoto, `${ar.name || "Artist"} — Live Equipment Photo`); }));
       box.querySelectorAll("button[data-edit-user]").forEach((btn) => btn.addEventListener("click", () => {
         const t = allUsers.find((x) => x.uid === btn.dataset.editUser); if (!t) return;
         $("editCustUid").value = t.uid; $("editCustName").value = t.name || ""; $("editCustEmail").value = t.email || ""; $("editCustPhone").value = t.phone || ""; $("editCustVerified").checked = t.adminVerified === true;
@@ -7702,7 +8001,7 @@
       e.target.value = "";
     });
 
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=38").then((r) => r.update()).catch(() => {}));
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=39").then((r) => r.update()).catch(() => {}));
   </script>
 </body>
 </html>
