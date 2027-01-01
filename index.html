@@ -2362,8 +2362,7 @@
       .sig-hero-cta-primary { padding: 11px 22px; font-size: 0.82rem; }
       .sig-hero-cta-secondary { padding: 10px 18px; font-size: 0.8rem; }
       .sig-hero-trust { font-size: 0.72rem; padding: 10px 22px; justify-content: space-evenly; }
-      font-sizeottom-nav { bottom: 12px; padding: 7px 10px; }
-      #stickyBookingBar { bottom: 86px; }
+      .bottom-nav { bottom: 12px; padding: 7px 10px; }bottom-navickyBookingBar { bottom: 86px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2552,7 +2551,7 @@
           <div class="stat-card income">
             <div class="stat-label">💰 Net Studio Income</div>
             <div class="stat-value" id="statIncome">₹0</div>
-            <div font-sizent-size:0.67rem; opacity:0.82; margin-top:2px;">Commission excluded</div>
+            <div style="font-size:0.67rem; opacity:0.82; margin-top:2px;">Commission excluded</div>
           </div>
           <div class="stat-card expense">
             <div class="stat-label">🧾 Total Expense</div>
@@ -7147,8 +7146,8 @@
         const delUser = allUsers.find((x) => x.uid === btn.dataset.delUid);
         if (delUser?.shortId) await deleteDoc(doc(LOGIN_IDS_COL, String(delUser.shortId).toUpperCase())).catch(() => {});
         await deleteDoc(doc(USERS_COL, btn.dataset.delUid)); showToast("🗑 User deleted!");
-        await deleteDoc(doc(ARTISTS_PUBLIC_COL, btn.daaawaitlUid)).catch(() => {});
-        window.open("https://console.firebase.awaite.com/project/surika-s-glam-up/authentication/users", "_blank");
+        await deleteDoc(doc(ARTISTS_PUBLIC_COL, btn.dataset.delUid)).catch(() => {});
+        window.open("https://console.firebase.google.com/project/surika-s-glam-up/authentication/users", "_blank");
       }));
     }
 
